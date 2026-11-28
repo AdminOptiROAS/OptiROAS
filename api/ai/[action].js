@@ -163,7 +163,13 @@ export default async function handler(req, res) {
     const retried = open ? [] : await sql`update ai_jobs set status='queued', error=null, attempts=0, done_at=null where user_id=${u.id} and status='error'
       and batch=(select max(batch) from ai_jobs where user_id=${u.id}) and batch > now() - interval '7 days' returning id`;
     if (!open && !retried.length) {
-      if (!team(u) && br.last_batch_at && Date.now() - new Date(br.last_batch_at) < 20 * 3600e3) return json(res, 429, { error: 'You can refresh once a day. Results also update automatically every week.' });
+      // One check a week per brand (automatic or by hand), to keep AI costs in line with the subscription. A manual run restarts the weekly cycle.
+      const WEEK = 7 * 24 * 3600e3;
+      if (!team(u) && br.last_batch_at && Date.now() - new Date(br.last_batch_at) < WEEK) {
+        const next = new Date(new Date(br.last_batch_at).getTime() + WEEK), ar = u.lang === 'ar';
+        const when = next.toLocaleDateString(ar ? 'ar-AE' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Dubai' });
+        return json(res, 429, { error: ar ? `يمكنك تشغيل فحص واحد في الأسبوع، وتتحدّث النتائج تلقائيًا كل أسبوع. الفحص التالي متاح ${when}.` : `You can run one check a week, and results update automatically every week. Your next check is available on ${when}.` });
+      }
       await enqueue(u.id);
     }
     await work({ userId: u.id, ms: 45000 });
