@@ -5,7 +5,7 @@ import { demand } from '../_lib/ai-demand.js';
 import { parseGa4 } from '../_lib/ai-visits.js';
 import { pullGa4, gaEmail, cleanProperty } from '../_lib/ga4.js';
 import { runSiteCheck, siteState } from '../_lib/ai-site.js';
-import { alertsFor, listAlerts, googleReviews, refreshReviews, reviewsState, placementsState, addPlacement, emailAlerts, emailMonthly } from '../_lib/ai-extra.js';
+import { notifyFirstStart, alertsFor, listAlerts, googleReviews, refreshReviews, reviewsState, placementsState, addPlacement, emailAlerts, emailMonthly } from '../_lib/ai-extra.js';
 
 // Pull the last 28 days from the linked GA4 property and store it like an upload. Errors are kept on the brand.
 async function syncGa(userId, property) {
@@ -170,7 +170,9 @@ export default async function handler(req, res) {
         const when = next.toLocaleDateString(ar ? 'ar-AE' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Dubai' });
         return json(res, 429, { error: ar ? `يمكنك تشغيل فحص واحد في الأسبوع، وتتحدّث النتائج تلقائيًا كل أسبوع. الفحص التالي متاح ${when}.` : `You can run one check a week, and results update automatically every week. Your next check is available on ${when}.` });
       }
+      const firstEver = !(await sql`select 1 from ai_jobs where user_id=${u.id} and kind='market' limit 1`).length;
       await enqueue(u.id);
+      if (firstEver) await notifyFirstStart(u.id);
     }
     await work({ userId: u.id, ms: 45000 });
     return json(res, 200, await state(u));

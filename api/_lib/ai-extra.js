@@ -1,9 +1,53 @@
 import { sql } from './core.js';
-import { sendMail, layout, KITEO_SITE } from './mail.js';
+import { sendMail, layout, KITEO_SITE, KITEO_SUPPORT, mailOn } from './mail.js';
+import { isTester } from './ai.js';
 import { summary, COUNTRIES, host, ENGINES } from './ai.js';
 
 const pct = x => Math.round((x || 0) * 100) + '%';
 const eName = k => (ENGINES[k] || {}).name || k;
+
+
+// ---------- team notifications: a customer's first check (so the team can follow up) ----------
+// Testers only (KITEO_TESTER_EMAILS, comma-separated): sent to KITEO_TEAM_EMAILS or admin@kiteoai.com so the team can follow up for feedback.
+const teamTo = () => (process.env.KITEO_TEAM_EMAILS || KITEO_SUPPORT()).split(',').map(x => x.trim()).filter(Boolean);
+const escH = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const who = async userId => (await sql`select u.id, u.name, u.email, u.lang, u.plan, b.brand, b.website, b.country, b.competitors,
+    (select count(*) from ai_prompts p where p.user_id=u.id)::int as questions from users u left join ai_brands b on b.user_id=u.id where u.id=${userId}`)[0];
+export async function notifyFirstStart(userId) {
+  try {
+    if (!mailOn()) return;
+    const w = await who(userId); if (!w || !isTester(w)) return;
+    const comps = (Array.isArray(w.competitors) ? w.competitors : []).map(c => typeof c === 'string' ? c : c && c.name).filter(Boolean);
+    const rows = [['Name', w.name || ''], ['Email', w.email], ['Brand', w.brand || ''], ['Website', w.website || ''], ['Country', (COUNTRIES[w.country] || {}).en || w.country || ''],
+      ['Competitors', comps.join(', ') || 'none added'], ['Customer questions', w.questions], ['Language', w.lang === 'ar' ? 'Arabic' : 'English']];
+    const html = `<div style="font-family:Arial,sans-serif;font-size:14px;color:#0a1f5c"><h2 style="margin:0 0 8px">◆ First check started</h2>
+      <p style="margin:0 0 12px">${escH(w.name || w.email)} (tester) just started their first Kiteo check. Results are usually ready within 10–20 minutes; you'll get a copy by email.</p>
+      <table style="border-collapse:collapse">${rows.map(([k, v]) => `<tr><td style="padding:4px 16px 4px 0;color:#4a5b8c">${k}</td><td style="padding:4px 0"><b>${escH(v)}</b></td></tr>`).join('')}</table></div>`;
+    for (const to of teamTo()) await sendMail({ to, brand: 'kiteo', subject: `Kiteo: ${w.name || w.email} started their first check (${w.brand || 'brand'})`, html,
+      text: rows.map(([k, v]) => `${k}: ${v}`).join('\n') });
+  } catch (e) { console.error('notifyFirstStart', e); }
+}
+export async function notifyFirstResults(userId, rep) {
+  try {
+    if (!mailOn()) return;
+    const w = await who(userId); if (!w || !isTester(w)) return;
+    const own = rep.total.brands[0], comps = rep.total.brands.slice(1);
+    const eng = Object.keys(rep.byEngine).map(e => [eName(e), pct(rep.byEngine[e].brands[0].rate)]);
+    const top = (rep.top || []).slice(0, 10).map((t, i) => [`${i + 1}. ${t.name}${t.own ? ' (them)' : t.comp ? ' (competitor)' : ''}`, pct(t.rate)]);
+    const says = ((rep.says && rep.says.facts) || []).slice(0, 6).map(f => f.claim).filter(Boolean);
+    const tbl = rs => `<table style="border-collapse:collapse;margin-bottom:8px">${rs.map(([k, v]) => `<tr><td style="padding:3px 18px 3px 0">${escH(k)}</td><td style="padding:3px 0;text-align:right"><b>${escH(v)}</b></td></tr>`).join('')}</table>`;
+    const html = `<div style="font-family:Arial,sans-serif;font-size:14px;color:#0a1f5c;max-width:620px"><h2 style="margin:0 0 6px">◆ First results: ${escH(own.name)}</h2>
+      <p style="margin:0 0 14px">${escH(w.name || '')} (<a href="mailto:${escH(w.email)}">${escH(w.email)}</a>) has their first Kiteo results. A good moment to follow up for feedback.</p>
+      <h3 style="margin:14px 0 6px;font-size:15px">Headline</h3>${tbl([['Share of voice (named in answers)', pct(own.rate)], ['Named first', pct(own.first)], ['Own website cited', pct(rep.total.cited)], ['AI answers collected', rep.total.answers]])}
+      <h3 style="margin:14px 0 6px;font-size:15px">By assistant</h3>${tbl(eng)}
+      ${comps.length ? `<h3 style="margin:14px 0 6px;font-size:15px">Competitors</h3>${tbl(comps.map(c => [c.name, pct(c.rate)]))}` : ''}
+      ${top.length ? `<h3 style="margin:14px 0 6px;font-size:15px">Top brands AI names in their category</h3>${tbl(top)}` : ''}
+      ${says.length ? `<h3 style="margin:14px 0 6px;font-size:15px">What AI says about them</h3><ul style="padding-left:18px;margin:0">${says.map(x => `<li style="margin:0 0 4px">${escH(x)}</li>`).join('')}</ul>` : ''}
+      <p style="margin-top:16px;color:#4a5b8c;font-size:12px">Full results are in their dashboard on ${escH(KITEO_SITE())}.</p></div>`;
+    const text = `First results for ${own.name} (${w.email})\nShare of voice: ${pct(own.rate)}\nNamed first: ${pct(own.first)}\n` + eng.map(([k, v]) => `${k}: ${v}`).join('\n') + '\n' + comps.map(c => `${c.name}: ${pct(c.rate)}`).join('\n');
+    for (const to of teamTo()) await sendMail({ to, brand: 'kiteo', subject: `Kiteo: first results for ${own.name} (${w.name || w.email}) · named in ${pct(own.rate)} of answers`, html, text });
+  } catch (e) { console.error('notifyFirstResults', e); }
+}
 
 // ---------- alerts: what changed since the previous complete run ----------
 // Called whenever the report is built; does the work once per completed run (ai_brands.alerts_batch).
@@ -16,6 +60,7 @@ export async function alertsFor(userId, rep) {
   const prevB = (await sql`select batch from ai_jobs where user_id=${userId} and kind='market' and status='done' and batch < ${rep.batch} group by batch order by batch desc limit 1`)[0];
   const out = [], add = (kind, good, en, ar) => out.push({ kind, good, en, ar });
   const B = rep.brand.brand, own = rep.total.brands[0];
+  if (!prevB) await notifyFirstResults(userId, rep);
   if (!prevB) add('first', true, `Your first AI visibility results are ready: ${B} is named in ${pct(own.rate)} of answers.`, `أول نتائج ظهورك في الذكاء الاصطناعي جاهزة: ${B} مذكورة في ${pct(own.rate)} من الإجابات.`);
   else {
     const prev = await sql`select engine, found, brands from ai_jobs where user_id=${userId} and kind='market' and status='done' and batch=${prevB.batch}`;
