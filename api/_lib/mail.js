@@ -8,14 +8,14 @@ export const KITEO_SUPPORT = () => process.env.KITEO_SUPPORT_EMAIL || 'admin@kit
 const KITEO_FROM = () => process.env.KITEO_EMAIL_FROM || FROM().replace(/^[^<]*</, 'Kiteo <');
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-export async function sendMail({ to, subject, html, text, attachments, brand }) {
+export async function sendMail({ to, subject, html, text, attachments, brand, bcc }) {
   if (!mailOn()) { console.error('mail: RESEND_API_KEY not set, email not sent:', subject); return false; }
   const K = brand === 'kiteo';
   // Kiteo sends with its own Resend key (KITEO_RESEND_API_KEY, allowed to send from kiteoai.com); OptiROAS keeps RESEND_API_KEY.
   const key = K && process.env.KITEO_RESEND_API_KEY || process.env.RESEND_API_KEY;
   const send = from => fetch('https://api.resend.com/emails', {
     method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from, to: [to], subject, html, text, reply_to: K ? KITEO_SUPPORT() : SUPPORT, ...(attachments && attachments.length ? { attachments } : {}) })
+    body: JSON.stringify({ from, to: [to], ...(bcc ? { bcc: [].concat(bcc) } : {}), subject, html, text, reply_to: K ? KITEO_SUPPORT() : SUPPORT, ...(attachments && attachments.length ? { attachments } : {}) })
   });
   try {
     let r = await send(K ? KITEO_FROM() : FROM());

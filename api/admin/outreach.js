@@ -19,6 +19,6 @@ export default async function handler(req, res) {
   const live = String((req.query && req.query.to) || '') === 'client';
   if (live && !r.client) return json(res, 400, { error: 'No client address set for this report yet.' });
   const to = live ? r.client : KITEO_SUPPORT();
-  const ok = await sendMail({ to, subject: (live ? '' : '[TEST] ') + r.subject, html: r.html, text: r.subject + '\n\nhttps://www.kiteoai.com/#kpricing', brand: 'kiteo' });
-  return json(res, ok ? 200 : 502, ok ? { sent: true, to } : { sent: false, error: 'Email service refused the message; check the logs.' });
+  const ok = await sendMail({ to, subject: (live ? '' : '[TEST] ') + r.subject, html: r.html, text: r.subject + '\n\nhttps://www.kiteoai.com/#kpricing', brand: 'kiteo', ...(live ? { bcc: KITEO_SUPPORT() } : {}) });
+  return json(res, ok ? 200 : 502, ok ? { sent: true, to, ...(live ? { copy: KITEO_SUPPORT() } : {}) } : { sent: false, error: 'Email service refused the message; check the logs.' });
 }
