@@ -2,12 +2,13 @@ import { currentUser, json } from '../_lib/core.js';
 import { isAdmin } from '../_lib/plan.js';
 import { sendMail, KITEO_SUPPORT } from '../_lib/mail.js';
 import * as maqraaKK from '../_lib/outreach/maqraa-kk.js';
+import * as ybf from '../_lib/outreach/ybf.js';
 
 // Team only (ADMIN_EMAILS, signed in): send a prepared Kiteo outreach email as a TEST to the Kiteo admin mailbox.
 // Open /api/admin/outreach?r=maqraa-kk while signed in. It never sends to the lead from here.
 // Who may trigger it: ADMIN_EMAILS, plus KITEO_OUTREACH_EMAILS (comma-separated; defaults to the owner's account).
 const senders = () => (process.env.KITEO_OUTREACH_EMAILS || 'ibrahim.m.haidar@gmail.com').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
-const REPORTS = { 'maqraa-kk': maqraaKK };
+const REPORTS = { 'maqraa-kk': maqraaKK, ybf };
 
 export default async function handler(req, res) {
   const user = await currentUser(req);
