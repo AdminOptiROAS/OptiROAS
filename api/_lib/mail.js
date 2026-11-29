@@ -3,18 +3,27 @@ export const mailOn = () => !!process.env.RESEND_API_KEY;
 export const SITE = () => process.env.SITE_URL || 'https://optiroas.com';
 const FROM = () => process.env.EMAIL_FROM || 'OptiROAS <noreply@optiroas.com>';
 const SUPPORT = 'admin@optiroas.com';
-// Kiteo has its own support mailbox; until kiteoai.com is verified in Resend, Kiteo emails go out as "Kiteo" from the OptiROAS sending domain.
+// Kiteo has its own support mailbox and sends from KITEO_EMAIL_FROM (kiteoai.com) with KITEO_RESEND_API_KEY.
 export const KITEO_SUPPORT = () => process.env.KITEO_SUPPORT_EMAIL || 'admin@kiteoai.com';
 const KITEO_FROM = () => process.env.KITEO_EMAIL_FROM || FROM().replace(/^[^<]*</, 'Kiteo <');
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 export async function sendMail({ to, subject, html, text, attachments, brand }) {
   if (!mailOn()) { console.error('mail: RESEND_API_KEY not set, email not sent:', subject); return false; }
+  const K = brand === 'kiteo';
+  // Kiteo sends with its own Resend key (KITEO_RESEND_API_KEY, allowed to send from kiteoai.com); OptiROAS keeps RESEND_API_KEY.
+  const key = K && process.env.KITEO_RESEND_API_KEY || process.env.RESEND_API_KEY;
+  const send = from => fetch('https://api.resend.com/emails', {
+    method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from, to: [to], subject, html, text, reply_to: K ? KITEO_SUPPORT() : SUPPORT, ...(attachments && attachments.length ? { attachments } : {}) })
+  });
   try {
-    const r = await fetch('https://api.resend.com/emails', {
-      method: 'POST', headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: brand === 'kiteo' ? KITEO_FROM() : FROM(), to: [to], subject, html, text, reply_to: brand === 'kiteo' ? KITEO_SUPPORT() : SUPPORT, ...(attachments && attachments.length ? { attachments } : {}) })
-    });
+    let r = await send(K ? KITEO_FROM() : FROM());
+    // Safety net: if the key can't send from kiteoai.com yet, send as "Kiteo" from the OptiROAS address rather than lose the email (replies still go to admin@kiteoai.com).
+    if (K && r.status === 403 && !/@optiroas\.com/i.test(KITEO_FROM())) {
+      console.error('mail: key not allowed to send from kiteoai.com, sent from the OptiROAS address instead. Add KITEO_RESEND_API_KEY.');
+      r = await send(FROM().replace(/^[^<]*</, 'Kiteo <'));
+    }
     if (!r.ok) { console.error('mail: Resend returned', r.status, (await r.text()).slice(0, 300)); return false; }
     return true;
   } catch (e) { console.error('mail:', e.message); return false; }
