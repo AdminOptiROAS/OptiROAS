@@ -70,5 +70,20 @@
       "path": "/api/cron/kiteo-report",
       "schedule": "15 4 * * *"
     }
+  ],
+  "headers": [
+    {
+      "source": "/media/r/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "private, max-age=300"
+        }
+      ]
+    }
   ]
 }
