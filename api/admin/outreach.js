@@ -5,11 +5,13 @@ import * as maqraaKK from '../_lib/outreach/maqraa-kk.js';
 
 // Team only (ADMIN_EMAILS, signed in): send a prepared Kiteo outreach email as a TEST to the Kiteo admin mailbox.
 // Open /api/admin/outreach?r=maqraa-kk while signed in. It never sends to the lead from here.
+// Who may trigger it: ADMIN_EMAILS, plus KITEO_OUTREACH_EMAILS (comma-separated; defaults to the owner's account).
+const senders = () => (process.env.KITEO_OUTREACH_EMAILS || 'ibrahim.m.haidar@gmail.com').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
 const REPORTS = { 'maqraa-kk': maqraaKK };
 
 export default async function handler(req, res) {
   const user = await currentUser(req);
-  if (!user || !isAdmin(user)) return json(res, 403, { error: 'Team accounts only. Sign in on kiteoai.com first.' });
+  if (!user || !(isAdmin(user) || senders().includes(String(user.email || '').toLowerCase()))) return json(res, 403, { error: 'Team accounts only. Sign in on kiteoai.com first.' });
   const r = REPORTS[String((req.query && req.query.r) || '')];
   if (!r) return json(res, 404, { error: 'Unknown report.', reports: Object.keys(REPORTS) });
   const to = KITEO_SUPPORT();
