@@ -1,0 +1,18 @@
+import { currentUser, json } from '../_lib/core.js';
+import { isAdmin } from '../_lib/plan.js';
+import { sendMail, KITEO_SUPPORT } from '../_lib/mail.js';
+import * as maqraaKK from '../_lib/outreach/maqraa-kk.js';
+
+// Team only (ADMIN_EMAILS, signed in): send a prepared Kiteo outreach email as a TEST to the Kiteo admin mailbox.
+// Open /api/admin/outreach?r=maqraa-kk while signed in. It never sends to the lead from here.
+const REPORTS = { 'maqraa-kk': maqraaKK };
+
+export default async function handler(req, res) {
+  const user = await currentUser(req);
+  if (!user || !isAdmin(user)) return json(res, 403, { error: 'Team accounts only. Sign in on kiteoai.com first.' });
+  const r = REPORTS[String((req.query && req.query.r) || '')];
+  if (!r) return json(res, 404, { error: 'Unknown report.', reports: Object.keys(REPORTS) });
+  const to = KITEO_SUPPORT();
+  const ok = await sendMail({ to, subject: '[TEST] ' + r.subject, html: r.html, text: r.subject + '\n\nhttps://www.kiteoai.com/#kpricing', brand: 'kiteo' });
+  return json(res, ok ? 200 : 502, ok ? { sent: true, to } : { sent: false, error: 'Email service refused the message; check the logs.' });
+}
