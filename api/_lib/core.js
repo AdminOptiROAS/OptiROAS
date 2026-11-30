@@ -131,6 +131,11 @@ export function ensureSchema() {
       created_at timestamptz not null default now())`;
     await sql`create table if not exists api_log(
       id bigserial primary key, user_id uuid, endpoint text, ok boolean, at timestamptz not null default now())`;
+    // Kiteo outreach emails: delivery, opens and clicks reported by Resend's webhook (lead = the outreach report key, e.g. 'sinopec')
+    await sql`create table if not exists email_events(
+      id bigserial primary key, email_id text, type text not null, lead text, to_addr text, subject text, link text,
+      at timestamptz not null default now())`;
+    await sql`create index if not exists email_events_at on email_events(at)`;
   })().catch(e => { schemaReady = null; throw e; });
   return schemaReady;
 }

@@ -20,6 +20,10 @@ export default async function handler(req, res) {
   const live = String((req.query && req.query.to) || '') === 'client';
   if (live && !r.client) return json(res, 400, { error: 'No client address set for this report yet.' });
   const to = live ? r.client : KITEO_SUPPORT();
-  const ok = await sendMail({ to, subject: (live ? '' : `[TEST ${new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Dubai', hour: '2-digit', minute: '2-digit' })}] `) + r.subject, html: r.html, text: r.subject + '\n\nhttps://www.kiteoai.com/#kpricing', brand: 'kiteo', ...(live ? { bcc: KITEO_SUPPORT() } : {}) });
+  // Per-lead links: kiteoai.com visits from this email show as source "email_<report>" in the daily Kiteo report; Calendly bookings carry the same tag.
+  const key = String(req.query.r), src = live ? `email_${key.replace(/[^\w-]/g, '_')}` : 'email_test';
+  const html = r.html.replace(/href="(https:\/\/(?:www\.)?(?:kiteoai\.com|calendly\.com)[^"#]*)(#[^"]*)?"/g, (m, url, hash) =>
+    `href="${url}${url.includes('?') ? '&amp;' : '?'}utm_source=${src}&amp;utm_medium=email&amp;utm_campaign=outreach${hash || ''}"`);
+  const ok = await sendMail({ to, tags: [{ name: 'lead', value: key.replace(/[^\w-]/g, '_') }, { name: 'kind', value: live ? 'client' : 'test' }], subject: (live ? '' : `[TEST ${new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Dubai', hour: '2-digit', minute: '2-digit' })}] `) + r.subject, html, text: r.subject + '\n\nhttps://www.kiteoai.com/#kpricing', brand: 'kiteo', ...(live ? { bcc: KITEO_SUPPORT() } : {}) });
   return json(res, ok ? 200 : 502, ok ? { sent: true, to, ...(live ? { copy: KITEO_SUPPORT() } : {}) } : { sent: false, error: 'Email service refused the message; check the logs.' });
 }
