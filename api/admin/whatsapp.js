@@ -6,6 +6,36 @@ import { LEADS } from '../_lib/outreach/wa-leads.js';
 // Needs WHATSAPP_TOKEN (system-user token with whatsapp_business_messaging) and WHATSAPP_PHONE_ID (the Kiteo number's phone number ID).
 // Default: a TEST send of the lead's message to KITEO_WA_TEST_TO (the owner's own WhatsApp number). &to=client sends it to the lead.
 // ?list=1 shows the leads and templates set up. Every client send is logged in email_events (type wa_sent / wa_failed).
+
+// The two templates, submitted to Meta for approval with ?templates=create (needs WHATSAPP_WABA_ID). ?templates=status shows their review status.
+const CAL = 'https://calendly.com/admin-kiteoai/kiteo-15-minute-ai-visibility-call';
+const TEMPLATES = [
+  ['kiteo_report_sent', 'en', "Hi {{1}}, this is the Kiteo team. We've sent the AI visibility report for {{2}} to {{3}}. It shows what ChatGPT and Gemini tell your customers, and who they recommend instead. If it isn't in your inbox, please check spam. Happy to walk you through it.", ['Parvez', 'Sinopec', 'name@example.com'], 'Book a 15-min call', CAL],
+  ['kiteo_report_sent', 'ar', 'مرحباً {{1}}، معكم فريق Kiteo. أرسلنا تقرير ظهور {{2}} في الذكاء الاصطناعي إلى {{3}}. يوضح التقرير ما يقوله ChatGPT وGemini لعملائكم ومن يرشّحان بدلاً منكم. إن لم يصلكم، يُرجى التحقق من مجلد الرسائل غير المرغوبة. يسعدنا شرح النتائج لكم.', ['الأستاذ علاء', 'مقرأة الملك خالد', 'name@example.com'], 'احجز مكالمة 15 دقيقة', CAL],
+  ['kiteo_details_request', 'en', "Hi {{1}}, this is the Kiteo team. Thanks for your interest in checking whether ChatGPT and Gemini recommend your business. To prepare your free AI report, reply with your business name, your website or Instagram, and the city you serve.", ['Sandeep'], 'Visit Kiteo', 'https://www.kiteoai.com/'],
+  ['kiteo_details_request', 'ar', 'مرحباً {{1}}، معكم فريق Kiteo. شكراً لاهتمامك بمعرفة ما إذا كان ChatGPT وGemini يرشّحان نشاطك التجاري. لنجهّز تقريرك المجاني، أرسل لنا اسم نشاطك، وموقعك أو حسابك على إنستغرام، والمدينة التي تخدمها.', ['محمد'], 'زيارة Kiteo', 'https://www.kiteoai.com/'],
+];
+async function templates(mode, token) {
+  const waba = process.env.WHATSAPP_WABA_ID;
+  if (!waba) return { status: 500, body: { error: 'Add WHATSAPP_WABA_ID (WhatsApp Business Account ID) in Vercel.' } };
+  const G = `https://graph.facebook.com/v21.0/${waba}/message_templates`;
+  if (mode === 'status') {
+    const r = await fetch(`${G}?fields=name,language,status,rejected_reason&limit=50`, { headers: { Authorization: `Bearer ${token}` } });
+    const j = await r.json().catch(() => ({}));
+    return { status: r.ok ? 200 : 502, body: r.ok ? { templates: (j.data || []).filter(t => t.name.startsWith('kiteo_')) } : { error: j.error && j.error.message } };
+  }
+  const results = [];
+  for (const [name, language, text, example, btn, url] of TEMPLATES) {
+    const r = await fetch(G, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, language, category: 'MARKETING', components: [
+        { type: 'BODY', text, example: { body_text: [example] } },
+        { type: 'BUTTONS', buttons: [{ type: 'URL', text: btn, url }] }] }) });
+    const j = await r.json().catch(() => ({}));
+    results.push({ name, language, ok: r.ok, status: j.status, error: j.error && (j.error.error_user_msg || j.error.message) });
+  }
+  return { status: 200, body: { submitted: results } };
+}
+
 const senders = () => (process.env.KITEO_OUTREACH_EMAILS || 'ibrahim.m.haidar@gmail.com').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
 
 export default async function handler(req, res) {
@@ -13,6 +43,11 @@ export default async function handler(req, res) {
   if (!user || !(isAdmin(user) || senders().includes(String(user.email || '').toLowerCase()))) return json(res, 403, { error: 'Team accounts only. Sign in on kiteoai.com first.' });
   const q = req.query || {};
   if (q.list) return json(res, 200, { leads: Object.fromEntries(Object.entries(LEADS).map(([k, l]) => [k, `${l.name} · +${l.phone} · ${l.template} (${l.lang})`])) });
+  if (q.templates) {
+    if (!process.env.WHATSAPP_TOKEN) return json(res, 500, { error: 'Add WHATSAPP_TOKEN in Vercel first.' });
+    const t = await templates(String(q.templates), process.env.WHATSAPP_TOKEN);
+    return json(res, t.status, t.body);
+  }
   const l = LEADS[String(q.lead || '')];
   if (!l) return json(res, 404, { error: 'Unknown lead. Add &list=1 to see them.', leads: Object.keys(LEADS) });
   const token = process.env.WHATSAPP_TOKEN, phoneId = process.env.WHATSAPP_PHONE_ID;
