@@ -16,8 +16,14 @@ const TEMPLATES = [
   ['kiteo_details_request', 'ar', 'مرحباً {{1}}، معكم فريق Kiteo. شكراً لاهتمامك بمعرفة ما إذا كان ChatGPT وGemini يرشّحان نشاطك التجاري. لنجهّز تقريرك المجاني، أرسل لنا اسم نشاطك، وموقعك أو حسابك على إنستغرام، والمدينة التي تخدمها.', ['محمد'], 'زيارة Kiteo', 'https://www.kiteoai.com/'],
 ];
 async function templates(mode, token) {
-  const waba = process.env.WHATSAPP_WABA_ID;
-  if (!waba) return { status: 500, body: { error: 'Add WHATSAPP_WABA_ID (WhatsApp Business Account ID) in Vercel.' } };
+  // The WhatsApp Business Account ID: WHATSAPP_WABA_ID if set, otherwise read from the token itself (the account it was granted for).
+  let waba = process.env.WHATSAPP_WABA_ID;
+  if (!waba) {
+    const d = await fetch(`https://graph.facebook.com/v21.0/debug_token?input_token=${encodeURIComponent(token)}&access_token=${encodeURIComponent(token)}`).then(r => r.json()).catch(() => ({}));
+    const sc = ((d.data && d.data.granular_scopes) || []).find(x => x.scope === 'whatsapp_business_management');
+    waba = sc && sc.target_ids && sc.target_ids[0];
+  }
+  if (!waba) return { status: 500, body: { error: 'Could not find the WhatsApp Business Account from the token. Check the token has whatsapp_business_management for the Kiteo WhatsApp account, or add WHATSAPP_WABA_ID in Vercel.' } };
   const G = `https://graph.facebook.com/v21.0/${waba}/message_templates`;
   if (mode === 'status') {
     const r = await fetch(`${G}?fields=name,language,status,rejected_reason&limit=50`, { headers: { Authorization: `Bearer ${token}` } });
