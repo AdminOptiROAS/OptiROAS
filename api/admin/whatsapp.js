@@ -11,9 +11,7 @@ import { LEADS } from '../_lib/outreach/wa-leads.js';
 const CAL = 'https://calendly.com/admin-kiteoai/kiteo-15-minute-ai-visibility-call';
 const TEMPLATES = [
   ['kiteo_report_sent', 'en', "Hi {{1}}, this is the Kiteo team. We've sent the AI visibility report for {{2}} to {{3}}. It shows what ChatGPT and Gemini tell your customers, and who they recommend instead. If it isn't in your inbox, please check spam. Happy to walk you through it.", ['Parvez', 'Sinopec', 'name@example.com'], 'Book a 15-min call', CAL],
-  ['kiteo_report_sent', 'ar', 'مرحباً {{1}}، معكم فريق Kiteo. أرسلنا تقرير ظهور {{2}} في الذكاء الاصطناعي إلى {{3}}. يوضح التقرير ما يقوله ChatGPT وGemini لعملائكم ومن يرشّحان بدلاً منكم. إن لم يصلكم، يُرجى التحقق من مجلد الرسائل غير المرغوبة. يسعدنا شرح النتائج لكم.', ['الأستاذ علاء', 'مقرأة الملك خالد', 'name@example.com'], 'احجز مكالمة 15 دقيقة', CAL],
   ['kiteo_details_request', 'en', "Hi {{1}}, this is the Kiteo team. Thanks for your interest in checking whether ChatGPT and Gemini recommend your business. To prepare your free AI report, reply with your business name, your website or Instagram, and the city you serve.", ['Sandeep'], 'Visit Kiteo', 'https://www.kiteoai.com/'],
-  ['kiteo_details_request', 'ar', 'مرحباً {{1}}، معكم فريق Kiteo. شكراً لاهتمامك بمعرفة ما إذا كان ChatGPT وGemini يرشّحان نشاطك التجاري. لنجهّز تقريرك المجاني، أرسل لنا اسم نشاطك، وموقعك أو حسابك على إنستغرام، والمدينة التي تخدمها.', ['محمد'], 'زيارة Kiteo', 'https://www.kiteoai.com/'],
 ];
 async function templates(mode, token) {
   // The WhatsApp Business Account ID: WHATSAPP_WABA_ID if set, otherwise read from the token itself (the account it was granted for).
