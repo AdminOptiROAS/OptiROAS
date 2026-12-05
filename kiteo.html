@@ -983,6 +983,13 @@ nav.top .links .aionly{display:none}body.aiok nav.top .links .aionly{display:inl
 .aivfixl>li{padding:12px;border:1px solid var(--line);border-radius:10px;display:grid;gap:6px}.aivfix{border-color:var(--bad,#c0392b)}
 .aivnudge{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:14px 16px;margin-bottom:14px;border-color:var(--accent)}.aivnudge>div{display:grid;gap:2px}
 .aivsub{margin:22px 0 10px}
+.aivhub{padding:18px 20px;margin-bottom:14px}.aivhub .mhead2{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.hubkind{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 4px}.hubkind [aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.hubnote{background:var(--warn-soft,#fff6e0);border-radius:10px;padding:9px 12px;margin:8px 0 0}
+.hubsteps{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}.hubsteps li{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px}.hubsteps .n{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 12px var(--mono);background:var(--accent-soft);color:var(--accent-deep)}.hubsteps li.done .n{background:var(--good,#1a7f4b);color:#fff}.hubsteps li.done b{text-decoration:line-through;opacity:.7}
+.hubfix{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--sunk,#f6f8fc)}.hubfix ul{margin:8px 0 0;padding-inline-start:18px;display:grid;gap:8px}
+.hubbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.aivhub .aivsvc{margin-top:12px}
+.aivupd{padding:16px 20px;margin-bottom:14px}.aivupd .mhead2{display:flex;justify-content:space-between;align-items:center}.aivupd ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}.aivupd li{display:grid;gap:3px;padding-bottom:10px;border-bottom:1px solid var(--line)}.aivupd li:last-child{border-bottom:0;padding-bottom:0}
 .aivplan{padding:18px 20px;margin-bottom:14px;border-color:var(--accent)}.planl{list-style:none;counter-reset:pl;margin:12px 0 0;padding:0;display:grid;gap:8px}
 .planl>li{counter-increment:pl;display:flex;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
 .planl>li::before{content:counter(pl);flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 12px var(--mono);background:var(--accent);color:#fff}
@@ -3750,6 +3757,7 @@ function aivPlan(){
   fx.filter(c=>!(c.impact==='high'&&c.group==='access')&&c.impact!=='low').forEach(c=>push(c.impact==='high'?4.5:6,TR('Website','الموقع'),'site',LANG==='ar'?c.probAr||c.ar:c.probEn||c.en,LANG==='ar'?c.fixAr:c.fixEn));
   if(SY.unknown)push(4.6,TR('Brand','العلامة'),'site',TR(`${SY.unknown} answers say they don’t know your brand`,`${SY.unknown} إجابات تقول إنها لا تعرف علامتك`),TR('Publish an About page and Organization details on your site, and get mentioned on the sites listed under Placements.','انشر صفحة «من نحن» وبيانات Organization في موقعك، واحصل على ذكر في المواقع المدرجة تحت «الظهور في المواقع».'));
   if(!X&&R.brand&&R.brand.website)push(3.5,TR('Website','الموقع'),'site',TR('Run your website check','شغّل فحص موقعك'),TR('See what your site is missing for AI to read and recommend it.','اعرف ما ينقص موقعك ليقرأه الذكاء الاصطناعي ويرشّحه.'));
+  const HB=(D.hub||{}).status||'none';if(HB!=='verified')push(2.5,'ChatGPT','hub',HB==='claimed'?TR('Finish verifying your ChatGPT business profile','أكمل توثيق ملف نشاطك في ChatGPT'):TR('Claim your business profile in ChatGPT','طالِب بملف نشاطك في ChatGPT'),TR('Free since November: correct what ChatGPT says about you and see how often it mentions you.','مجاني منذ نوفمبر: صحّح ما يقوله ChatGPT عنك واعرف عدد مرات ذكرك.'));
   if(!out.length)return '';
   const L=out.sort((a,b)=>a.rank-b.rank).slice(0,8);
   return `<div class="card aivplan"><div class="mhead2"><div><h3 style="margin:0">${TR('Your action plan','خطة العمل')}</h3><p class="muted small" style="margin:4px 0 0">${TR('What to do next to get recommended more, most important first. It updates after every check.','ما الذي تفعله لتُرشَّح أكثر، الأهم أولًا. تتحدّث بعد كل فحص.')}</p></div></div>
@@ -3921,6 +3929,47 @@ function aivPitch(el){
       F.innerHTML=`<h3 style="margin-top:0">${TR('Thanks, we have your request','شكرًا، استلمنا طلبك')}</h3><p>${TR('We’ve sent you a confirmation email and will reply within one working day.','أرسلنا لك بريد تأكيد، وسنرد خلال يوم عمل واحد.')}</p>`}
     catch(x){toast(x.message,6000);b.disabled=false}};
 }
+// ChatGPT Business Hub: guide the client through claiming their profile, with their corrections ready to paste.
+function aivHubFixes(){const S=(AIV.d.report||{}).says||{},FA=S.facts||[];
+  return FA.filter(f=>(f.verdict==='wrong'&&f.correct)||(!f.verdict&&f.auto==='wrong'&&f.autoFix)).map(f=>({claim:f.claim,fix:f.verdict==='wrong'?f.correct:f.autoFix})).slice(0,10)}
+function aivHub(){
+  const D=AIV.d,B=(D.report||{}).brand||{},H=D.hub||{},st=H.status||'none',kind=H.kind||null,fx=aivHubFixes();
+  const steps=[
+    [TR('Sign in to ChatGPT with a business email','سجّل الدخول إلى ChatGPT ببريد الشركة'),TR('Use an address on your own domain, not a personal Gmail, so the profile stays with the business.','استخدم بريدًا على نطاق شركتك وليس بريدًا شخصيًا، ليبقى الملف مرتبطًا بالنشاط.')],
+    [TR('Open Business Hub and find your business','افتح Business Hub وابحث عن نشاطك'),TR('Go to chatgpt.com/business-hub (or Business Hub in the ChatGPT sidebar) and search for','ادخل chatgpt.com/business-hub (أو Business Hub من القائمة الجانبية في ChatGPT) وابحث عن')+` <b class="notr" dir="auto">${esc(B.brand||'')}</b>.`],
+    [TR('Verify that it’s yours','أثبت ملكيتك للنشاط'),TR('By business phone, business email, a DNS record on your website, or Shopify. OpenAI may also ask for an ID check.','عبر هاتف الشركة أو بريدها أو سجل DNS في موقعك أو Shopify. قد تطلب OpenAI أيضًا التحقق من الهوية.')],
+    [TR('Correct your details','صحّح بياناتك'),fx.length?TR('Paste the corrections below. They come from the wrong facts found in your checks.','الصق التصحيحات أدناه. مصدرها المعلومات الخاطئة التي وجدناها في فحوصك.'):TR('Check your name, website, description and contact details. Fix anything that’s wrong.','راجع الاسم والموقع والوصف وبيانات التواصل، وصحّح أي خطأ.')]
+  ];
+  if(kind==='online')steps.push([TR('Add your product feed','أضف قائمة منتجاتك'),TR('Verified stores can add a product feed with prices and stock, so ChatGPT shows them correctly.','يمكن للمتاجر الموثّقة إضافة قائمة منتجات بالأسعار والتوفر ليعرضها ChatGPT بشكل صحيح.')]);
+  const done=st==='verified'?steps.length:st==='claimed'?3:0;
+  const kb=(k,l)=>`<button type="button" class="btn quiet sm" data-hubkind="${k}" aria-pressed="${kind===k}">${l}</button>`;
+  return `<div class="card aivhub" id="aivHub"><div class="mhead2"><div><span class="ptag">ChatGPT</span>
+    <h3 style="margin:6px 0 0">${TR('Claim your business profile in ChatGPT','طالِب بملف نشاطك في ChatGPT')}</h3>
+    <p class="muted small" style="margin:4px 0 0">${TR('Since November, businesses can claim their profile in ChatGPT, correct what it says about them and see how often it mentions them. It’s free.','منذ نوفمبر، يمكن للشركات المطالبة بملفها في ChatGPT وتصحيح ما يقوله عنها ومعرفة عدد مرات ذكرها. الخدمة مجانية.')}</p></div>
+    <span class="aivpill ${st==='verified'?'ok':st==='claimed'?'':'bad'}">${st==='verified'?TR('Verified','موثّق'):st==='claimed'?TR('Claimed, waiting for approval','تمت المطالبة، بانتظار الموافقة'):TR('Not claimed yet','لم تتم المطالبة بعد')}</span></div>
+    <div class="hubkind"><span class="small"><b>${TR('Your business is:','نشاطك:')}</b></span>${kb('online',TR('An online store or online service','متجر إلكتروني أو خدمة إلكترونية'))}${kb('local',TR('A local business (clinic, shop, restaurant…)','نشاط محلي (عيادة، محل، مطعم…)'))}</div>
+    ${kind==='local'?`<p class="small hubnote">${TR('Outside the US, Business Hub is open to online stores and online services so far. Try the steps below: if your business can’t be claimed yet, we’ll tell you as soon as it opens.','خارج الولايات المتحدة، Business Hub متاح حتى الآن للمتاجر والخدمات الإلكترونية. جرّب الخطوات أدناه، وإن لم تتمكن من المطالبة بعد فسنُعلمك فور إتاحتها.')}</p>`:''}
+    <ol class="hubsteps">${steps.map(([t,d],i)=>`<li class="${i<done?'done':''}"><span class="n">${i<done?'✓':i+1}</span><div><b>${t}</b><div class="muted small">${d}</div></div></li>`).join('')}</ol>
+    ${fx.length?`<div class="hubfix"><div class="mhead2"><b>${TR('Corrections to paste into your profile','تصحيحات لإضافتها إلى ملفك')}</b><button type="button" class="btn quiet sm" id="hubCopy">${TR('Copy','نسخ')}</button></div>
+      <ul>${fx.map(f=>`<li><span class="muted small">${TR('AI says:','يقول الذكاء الاصطناعي:')}</span> <span class="notr" dir="auto"><s>${esc(f.claim)}</s></span><br><span class="small">${TR('Correct:','الصحيح:')}</span> <b class="notr" dir="auto">${esc(f.fix)}</b></li>`).join('')}</ul></div>`:''}
+    <div class="hubbtns"><a class="btn sm" href="https://chatgpt.com/business-hub" target="_blank" rel="noopener">${TR('Open Business Hub','افتح Business Hub')} ↗</a>
+      ${st==='none'?`<button type="button" class="btn quiet sm" data-hubst="claimed">${TR('I’ve claimed it','طالبتُ به')}</button>`:''}
+      ${st!=='verified'?`<button type="button" class="btn quiet sm" data-hubst="verified">${TR('It’s verified','تم التوثيق')}</button>`:`<button type="button" class="linkbtn small" data-hubst="none">${TR('Reset','إعادة ضبط')}</button>`}</div>
+    ${aivServiceCta('hub',TR('Want us to prepare your profile text and corrections?','تريد أن نجهّز لك نص الملف والتصحيحات؟')).replace('class="card aivsvc"','class="aivsvc"')}</div>`;
+}
+function aivHubWire(el){const H=AIV.d.hub||{};
+  el.querySelectorAll('[data-hubkind]').forEach(b=>b.onclick=async()=>{if(await aivPost('/api/ai/hub',{kind:b.dataset.hubkind,status:H.status||'none'},b))renderAi()});
+  el.querySelectorAll('[data-hubst]').forEach(b=>b.onclick=async()=>{if(await aivPost('/api/ai/hub',{kind:H.kind||null,status:b.dataset.hubst},b)){renderAi();if(b.dataset.hubst!=='none')toast(TR('Saved. Nice work.','تم الحفظ. أحسنت.'))}});
+  const c=el.querySelector('#hubCopy');if(c)c.onclick=()=>{const t=aivHubFixes().map(f=>`${TR('Wrong','خطأ')}: ${f.claim}\n${TR('Correct','الصحيح')}: ${f.fix}`).join('\n\n');navigator.clipboard.writeText(t).then(()=>toast(TR('Copied','تم النسخ')),()=>toast(t,9000))}}
+// "What's new in AI" inside the dashboard: same list as the website pop-up (media/kiteo-updates.json).
+let AIV_UPD=null;
+async function aivUpdates(el){
+  if(!AIV_UPD){try{AIV_UPD=await (await fetch('/media/kiteo-updates.json',{cache:'no-cache'})).json()}catch(e){AIV_UPD={items:[]}}}
+  const it=(AIV_UPD.items||[]).slice(0,3);if(!it.length||!el.isConnected)return;const L=LANG==='ar'?'ar':'en';
+  const day=d=>new Date(d+'T12:00:00Z').toLocaleDateString(L==='ar'?'ar-AE':'en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+  el.insertAdjacentHTML('beforeend',`<div class="card aivupd"><div class="mhead2"><h3 style="margin:0">${TR('What’s new in AI search','جديد منصات الذكاء الاصطناعي')}</h3>${$('kup')?`<button type="button" class="linkbtn small" id="aivUpdAll">${TR('See all','عرض الكل')}</button>`:''}</div>
+    <ul>${it.map(x=>`<li><div class="small muted"><span class="ptag">${esc(x.platform)}</span> ${day(x.date)}</div><b>${esc(x.title[L])}</b><div class="small"><b>${TR('What to do:','ماذا تفعل:')}</b> ${esc(x.todo[L])}</div></li>`).join('')}</ul></div>`);
+  const a=$('aivUpdAll');if(a)a.onclick=()=>$('kup').click()}
 async function renderAi(){
   const el=$('aiv');if(!el)return;
   if(API_OK&&ST.me===undefined){el.innerHTML=`<p class="muted">${TR('Loading…','جارٍ التحميل…')}</p>`;return}
@@ -3940,7 +3989,7 @@ async function renderAi(){
   el.querySelectorAll('[data-aitab]').forEach(b=>b.onclick=()=>{AIV.tab=b.dataset.aitab;renderAi()});
   ({site:aivSite,recs:aivRecs,says:aivSays,places:aivPlaces,reviews:aivReviews,demand:aivDemand,visits:aivVisits,setup:aivSetup})[AIV.tab]($('aivBody'));
   try{kTourAuto(D)}catch(e){}
-  if(AIV.tab==='recs'&&R&&R.batch){const h=aivPlan();if(h){$('aivBody').insertAdjacentHTML('afterbegin',h);aivServiceWire($('aivBody'));$('aivBody').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{AIV.tab=b.dataset.go;renderAi();window.scrollTo(0,0)})}}
+  if(AIV.tab==='recs'&&R&&R.batch){const bd=$('aivBody'),h=aivPlan();bd.insertAdjacentHTML('afterbegin',(h||'')+aivHub());aivServiceWire(bd);aivHubWire(bd);bd.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.go==='hub'){$('aivHub').scrollIntoView({behavior:'smooth',block:'start'});return}AIV.tab=b.dataset.go;renderAi();window.scrollTo(0,0)});aivUpdates(bd)}
 }
 async function aivPost(path,body,btn){
   if(AIV.busy){if(btn)toast(TR('Still working on your check. Results update on this page as answers come in.','ما زلنا نعمل على فحصك. تتحدّث النتائج هنا مع وصول الإجابات.'));return}AIV.busy=true;const t=btn&&btn.textContent;if(btn){btn.disabled=true;btn.textContent=TR('Working…','جارٍ العمل…')}

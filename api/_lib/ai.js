@@ -48,6 +48,7 @@ export function ensureAi() {
     await sql`alter table ai_brands add column if not exists ga_property text`;
     await sql`alter table ai_brands add column if not exists ga_synced_at timestamptz`;
     await sql`alter table ai_brands add column if not exists ga_error text`;
+    await sql`alter table ai_brands add column if not exists hub jsonb`; // ChatGPT Business Hub: { kind: 'online'|'local', status: 'none'|'claimed'|'verified', at }
     // v2: brand facts, product category (for seasonal questions), alerts and email bookkeeping
     for (const q of [sql`alter table ai_brands add column if not exists facts text`, sql`alter table ai_brands add column if not exists category_en text`,
       sql`alter table ai_brands add column if not exists category_ar text`, sql`alter table ai_brands add column if not exists alerts_batch timestamptz`,

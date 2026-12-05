@@ -34,7 +34,7 @@ async function state(u) {
   return { allowed: true, team: team(u), engines: enginesOn().map(k => ({ key: k, name: ENGINES[k].name })), allEngines: Object.keys(ENGINES).map(k => ({ key: k, name: ENGINES[k].name })),
     runs: RUNS(), countries: Object.entries(COUNTRIES).map(([k, v]) => ({ code: k, en: v.en, ar: v.ar })), prompts, report: s, keywords: kw, visits,
     kpReady: !!(process.env.GOOGLE_KP_EMAIL && process.env.GOOGLE_KP_CUSTOMER_ID), gaEmail: gaEmail(),
-    alerts: await listAlerts(u.id), reviews: await reviewsState(u.id), placements: await placementsState(u.id, s), site: s ? await siteState(u.id) : null, prefill: s ? null : await prefill(u) };
+    hub: s ? ((await sql`select hub from ai_brands where user_id=${u.id}`)[0] || {}).hub || null : null, alerts: await listAlerts(u.id), reviews: await reviewsState(u.id), placements: await placementsState(u.id, s), site: s ? await siteState(u.id) : null, prefill: s ? null : await prefill(u) };
 }
 // What we already know when a client sets up their brand: details from sign-up, then their free-check request, then their email's domain.
 const FREE_MAIL = /^(gmail|googlemail|hotmail|outlook|live|yahoo|icloud|me|aol|proton|protonmail|msn|ymail|gmx|mail|zoho)\./i;
@@ -91,7 +91,7 @@ export default async function handler(req, res) {
   if (action === 'request' && req.method === 'POST') {
     const b = body(req), ar = b.lang === 'ar';
     if (String(b.website2 || '')) return json(res, 200, { ok: true }); // honeypot
-    const service = ['reviews', 'content', 'listings', 'commerce'].includes(b.service) ? b.service : 'check';
+    const service = ['reviews', 'content', 'listings', 'commerce', 'hub'].includes(b.service) ? b.service : 'check';
     const email = String(b.email || '').trim().toLowerCase(), f = { name: clean(b.name, 80), phone: clean(b.phone, 30), brand: clean(b.brand, 80), website: clean(b.website, 120), country: COUNTRIES[b.country] ? b.country : 'SA' };
     if (!emailOk(email)) return json(res, 400, { error: ar ? 'أدخل بريدًا إلكترونيًا صحيحًا.' : 'Enter a valid email address.' });
     if (!f.brand) return json(res, 400, { error: ar ? 'أدخل اسم علامتك التجارية.' : 'Enter your brand name.' });
@@ -105,7 +105,7 @@ export default async function handler(req, res) {
     if (mailOn()) {
       const team = (process.env.KITEO_TEAM_EMAILS || KITEO_SUPPORT()).split(',').map(x => x.trim()).filter(Boolean);
       const lines = [`Brand: ${f.brand}`, `Website: ${f.website || '-'}`, `Country: ${(COUNTRIES[f.country] || {}).en}`, `Name: ${f.name || '-'}`, `Email: ${email}`, `Phone / WhatsApp: ${f.phone || '-'}`, `Language: ${ar ? 'Arabic' : 'English'}`];
-      for (const t of team) await sendMail({ to: t, brand: 'kiteo', subject: `${{ check: 'AI visibility check', reviews: 'Reviews programme', content: 'AI content package', listings: 'Listings and placements', commerce: 'Kiteo Commerce waitlist' }[service]} request: ${f.brand}`, ...layout({ lang: 'en', title: service === 'commerce' ? 'New Kiteo Commerce waitlist sign-up' : 'New AI visibility check request', intro: service === 'commerce' ? 'Someone joined the Kiteo Commerce waitlist on kiteoai.com.' : 'Someone asked for a free AI visibility check on kiteoai.com.', paras: lines, button: 'Open Kiteo', link: `${KITEO_SITE()}/#ai-visibility`, outro: 'Reply to the client within one working day.', brand: 'kiteo' }) }).catch(() => {});
+      for (const t of team) await sendMail({ to: t, brand: 'kiteo', subject: `${{ check: 'AI visibility check', reviews: 'Reviews programme', content: 'AI content package', listings: 'Listings and placements', hub: 'ChatGPT Business Hub setup', commerce: 'Kiteo Commerce waitlist' }[service]} request: ${f.brand}`, ...layout({ lang: 'en', title: service === 'commerce' ? 'New Kiteo Commerce waitlist sign-up' : 'New AI visibility check request', intro: service === 'commerce' ? 'Someone joined the Kiteo Commerce waitlist on kiteoai.com.' : 'Someone asked for a free AI visibility check on kiteoai.com.', paras: lines, button: 'Open Kiteo', link: `${KITEO_SITE()}/#ai-visibility`, outro: 'Reply to the client within one working day.', brand: 'kiteo' }) }).catch(() => {});
       if (service === 'commerce') await sendMail({ to: email, subject: ar ? 'أنت على قائمة انتظار Kiteo Commerce' : 'You’re on the Kiteo Commerce waitlist', ...layout({ lang: ar ? 'ar' : 'en',
         title: ar ? 'شكرًا، تم تسجيلك' : 'Thanks, you’re on the list',
         intro: ar ? `سنراسلك قبل إطلاق التسوق والدفع داخل مساعدات الذكاء الاصطناعي في الخليج، لنجهّز ${f.brand} من أول يوم.` : `We’ll email you before shopping and checkout inside AI assistants launches in the Gulf, so ${f.brand} is ready from day one.`,
@@ -263,6 +263,13 @@ export default async function handler(req, res) {
       await sql`insert into ai_facts(user_id, key, claim, verdict, correct) values(${u.id}, ${key}, ${claim}, ${b.verdict}, ${correct})
         on conflict(user_id, key) do update set claim=excluded.claim, verdict=excluded.verdict, correct=excluded.correct, updated_at=now()`;
     } else await sql`delete from ai_facts where user_id=${u.id} and key=${key}`;
+    return json(res, 200, await state(u));
+  }
+
+  // ChatGPT Business Hub claim tracker: the client records their business type and how far they've got.
+  if (action === 'hub' && req.method === 'POST') {
+    const kind = ['online', 'local'].includes(b.kind) ? b.kind : null, status = ['none', 'claimed', 'verified'].includes(b.status) ? b.status : 'none';
+    await sql`update ai_brands set hub=${JSON.stringify({ kind, status, at: new Date().toISOString() })}::jsonb where user_id=${u.id}`;
     return json(res, 200, await state(u));
   }
 
