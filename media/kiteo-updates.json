@@ -1,0 +1,80 @@
+{
+  "checked": "2026-12-05",
+  "items": [
+    {
+      "id": "2026-11-19-chatgpt-business-hub",
+      "date": "2026-11-10",
+      "platform": "ChatGPT",
+      "title": { "en": "Businesses can now claim their profile in ChatGPT", "ar": "أصبح بإمكان الشركات المطالبة بملفها في ChatGPT" },
+      "body": {
+        "en": "OpenAI launched Business Hub (beta). A verified business can keep its details current, add a product feed with prices and availability, and see how often ChatGPT mentions it, clicks to its website and the topics it comes up in. Since 19 November, online stores and online service businesses outside the US can claim too.",
+        "ar": "أطلقت OpenAI منصة Business Hub (نسخة تجريبية). يمكن للنشاط التجاري الموثَّق تحديث بياناته، وإضافة قائمة منتجات بالأسعار والتوفر، ومعرفة عدد مرات ذكر ChatGPT له، والنقرات إلى موقعه، والمواضيع التي يظهر فيها. ومنذ 19 نوفمبر، أصبح بإمكان المتاجر الإلكترونية وشركات الخدمات الإلكترونية خارج الولايات المتحدة المطالبة بملفها أيضاً."
+      },
+      "todo": {
+        "en": "Claim your business at chatgpt.com/business-hub, signed in with a business email, then check every detail it shows.",
+        "ar": "طالِب بملف نشاطك عبر chatgpt.com/business-hub باستخدام بريد إلكتروني خاص بالشركة، ثم راجع كل المعلومات المعروضة."
+      },
+      "url": "https://openai.com/index/introducing-businesses-chatgpt/"
+    },
+    {
+      "id": "2026-11-04-google-ai-mode-ads",
+      "date": "2026-11-04",
+      "platform": "Google",
+      "title": { "en": "More ads inside Google AI Mode", "ar": "إعلانات أكثر داخل وضع الذكاء الاصطناعي في Google" },
+      "body": {
+        "en": "Google expanded AI Mode ads to more countries on 28 October and started showing up to four ads in a single AI answer. Paid placements now sit next to the answers your customers read.",
+        "ar": "وسّعت Google إعلانات وضع الذكاء الاصطناعي (AI Mode) إلى دول أكثر في 28 أكتوبر، وبدأت تعرض حتى أربعة إعلانات في الإجابة الواحدة. أصبحت الإعلانات المدفوعة تظهر بجانب الإجابات التي يقرؤها عملاؤك."
+      },
+      "todo": {
+        "en": "Being named in the answer itself stays free. Track whether you appear there before paying for the space next to it.",
+        "ar": "الظهور داخل الإجابة نفسها يبقى مجانياً. تابع هل تظهر فيها قبل أن تدفع مقابل المساحة المجاورة لها."
+      },
+      "url": "https://gracker.ai/news/google-expands-ads-in-ai-mode-multiturn-and-four-ads"
+    },
+    {
+      "id": "2026-08-11-chatgpt-ads",
+      "date": "2026-08-11",
+      "platform": "ChatGPT",
+      "title": { "en": "ChatGPT ads expand beyond the US", "ar": "إعلانات ChatGPT تتوسع خارج الولايات المتحدة" },
+      "body": {
+        "en": "After a US test that began in February, ChatGPT ads launched in the UK, Mexico, Brazil, Japan and South Korea. Ads are labelled and kept separate from ChatGPT's own recommendations.",
+        "ar": "بعد تجربة في الولايات المتحدة بدأت في فبراير، أُطلقت إعلانات ChatGPT في المملكة المتحدة والمكسيك والبرازيل واليابان وكوريا الجنوبية. الإعلانات تحمل علامة واضحة وتبقى منفصلة عن ترشيحات ChatGPT نفسه."
+      },
+      "todo": {
+        "en": "Ads can't buy a recommendation. Your organic presence in answers is still what customers trust most.",
+        "ar": "الإعلانات لا تشتري الترشيح. ظهورك الطبيعي في الإجابات هو ما يثق به العملاء أكثر."
+      },
+      "url": "https://tellis.ai/resources/blog/chatgpt-shopping/"
+    },
+    {
+      "id": "2026-03-24-chatgpt-shopping",
+      "date": "2026-03-24",
+      "platform": "ChatGPT",
+      "title": { "en": "ChatGPT Shopping now runs on product feeds", "ar": "التسوق في ChatGPT يعتمد الآن على قوائم المنتجات" },
+      "body": {
+        "en": "Stores can apply at chatgpt.com/merchants to send their product feed, so ChatGPT shows correct prices and stock. Shopify and Etsy catalogues are included automatically. Buying now happens on your own website, not inside ChatGPT. Shopping is live for US users first.",
+        "ar": "يمكن للمتاجر التقديم عبر chatgpt.com/merchants لإرسال قائمة منتجاتها، ليعرض ChatGPT الأسعار والتوفر بشكل صحيح. منتجات Shopify وEtsy مضمَّنة تلقائياً. يتم الشراء الآن على موقعك أنت وليس داخل ChatGPT. التسوق متاح أولاً للمستخدمين في الولايات المتحدة."
+      },
+      "todo": {
+        "en": "Online store? Apply now and get your feed ready: clear titles, brand, price, stock and good images.",
+        "ar": "لديك متجر إلكتروني؟ قدّم الآن وجهّز قائمة منتجاتك: عناوين واضحة، العلامة التجارية، السعر، التوفر، وصور جيدة."
+      },
+      "url": "https://chatgpt.com/merchants/"
+    },
+    {
+      "id": "2026-03-13-perplexity-merchants",
+      "date": "2026-03-13",
+      "platform": "Perplexity",
+      "title": { "en": "Perplexity's merchant program", "ar": "برنامج التجار في Perplexity" },
+      "body": {
+        "en": "Retailers that sell and ship to the US can share their product catalogue with Perplexity so it recommends products with live details. Shopify products can already appear without joining.",
+        "ar": "يمكن لتجار التجزئة الذين يبيعون ويشحنون إلى الولايات المتحدة مشاركة منتجاتهم مع Perplexity ليرشّحها بتفاصيل محدّثة. ويمكن لمنتجات Shopify الظهور دون الانضمام."
+      },
+      "todo": {
+        "en": "Shipping to the US? Join. Everyone else: make sure your product pages are complete and well reviewed.",
+        "ar": "تشحن إلى الولايات المتحدة؟ انضم. وإن لم تكن كذلك: تأكد أن صفحات منتجاتك مكتملة وتحمل تقييمات جيدة."
+      },
+      "url": "https://www.webfx.com/blog/ai/perplexity-merchant-program/"
+    }
+  ]
+}
