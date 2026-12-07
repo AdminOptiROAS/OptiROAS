@@ -992,6 +992,9 @@ nav.top .links .aionly{display:none}body.aiok nav.top .links .aionly{display:inl
 .aivupd{padding:16px 20px;margin-bottom:14px}.aivupd .mhead2{display:flex;justify-content:space-between;align-items:center}.aivupd ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}.aivupd li{display:grid;gap:3px;padding-bottom:10px;border-bottom:1px solid var(--line)}.aivupd li:last-child{border-bottom:0;padding-bottom:0}
 .kpoffer{margin-top:16px;padding-top:14px;border-top:1px dashed rgba(10,31,92,.2)}.kpo-t{margin:0 0 8px;font-size:14px;font-weight:600}.kpo-r{display:flex;gap:8px;flex-wrap:wrap}.kpo-r input{flex:1 1 180px;min-width:0;border:1px solid rgba(10,31,92,.25);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;background:#fff;color:#0a1f5c}.kpo-r .btn{white-space:nowrap;color:#0a1f5c;border:1.5px solid #0a1f5c;background:transparent}.kpo-r .btn:hover{background:#0a1f5c;color:#ffc83d}.kpo-m{margin:8px 0 0;font-size:13px}
 html[data-brand=kiteo] #navDash.kout{display:none!important}
+.aivform.aivreq label{display:block;margin:12px 0 4px;font-weight:600;font-size:14px}.aivform.aivreq label:first-of-type{margin-top:6px}.aivreq input,.aivreq select{display:block;width:100%;box-sizing:border-box}
+.aivreq .rq{color:var(--bad,#c4342a);font-weight:700}.aivreq input.bad{border-color:var(--bad,#c4342a)!important;box-shadow:0 0 0 3px rgba(196,52,42,.15)}
+.aivreq .fe{color:var(--bad,#c4342a);font-size:13px;margin:5px 0 0}.aivreq .btn{margin-top:14px}
 .aivtrends{padding:18px 20px;margin-bottom:14px}.aivtrends .mhead2{display:flex;justify-content:space-between;align-items:center}
 .aivchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0 6px}.aivchip{border:1px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}.aivchip.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .aivtrg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:10px}.aivtrg h4{margin:0 0 4px;font-size:14px}.aivtv{display:flex;gap:8px;align-items:baseline;margin-bottom:4px}.aivtv b{font-size:22px}
@@ -3926,21 +3929,31 @@ function aivPitch(el){
     ${window.KITEO?`<p style="margin:4px 0 18px"><a class="btn lg kbtn-y" href="#kpricing">${TR('See plans: Black Friday 33% off','شوف الباقات: خصم 33% للجمعة البيضاء')}</a></p>`:''}<ul class="ticks"><li>${TR('Who AI recommends instead of you, and why','من يرشّح الذكاء الاصطناعي بدلًا منك، ولماذا')}</li><li>${TR('The websites AI trusts in your category','المواقع التي يثق بها الذكاء الاصطناعي في فئتك')}</li><li>${TR('How many people search for your brand, and how many visits AI sends you','كم شخصًا يبحث عن علامتك، وكم زيارة يرسلها لك الذكاء الاصطناعي')}</li><li>${TR('A clear plan, and our team to help you carry it out','خطة واضحة، وفريقنا ليساعدك في تنفيذها')}</li></ul></div>
     <form class="card aivform aivreq" id="aivReq" novalidate><h3 style="margin-top:0">${TR('Book a free AI visibility check','احجز فحصًا مجانيًا لظهورك في الذكاء الاصطناعي')}</h3>
       <p class="muted small">${TR('We reply within one working day with your results and next steps.','نرد خلال يوم عمل واحد بالنتائج والخطوات التالية.')}</p>
-      <label>${TR('Brand name','اسم العلامة التجارية')}<input name="brand" required maxlength="80" dir="auto"></label>
-      <label>${TR('Website','الموقع الإلكتروني')}<input name="website" maxlength="120" dir="ltr" placeholder="example.com"></label>
-      <label>${TR('Country','البلد')}<select name="country">${C.map(sel).join('')}</select></label>
-      <label>${TR('Your name','اسمك')}<input name="name" maxlength="80" dir="auto" value="${esc(u.name||'')}"></label>
-      <label>${TR('Email','البريد الإلكتروني')}<input name="email" type="email" required maxlength="200" dir="ltr" value="${esc(u.email||'')}"></label>
-      <label>${TR('Mobile / WhatsApp (optional)','الجوال / واتساب (اختياري)')}<input name="phone" type="tel" maxlength="30" dir="ltr" placeholder="+966"></label>
+      <label for="aivRqBrand">${TR('Brand name','اسم العلامة التجارية')} <span class="rq" aria-hidden="true">*</span></label><input id="aivRqBrand" name="brand" required aria-required="true" maxlength="80" dir="auto" aria-describedby="aivRqBrandE"><p class="fe" id="aivRqBrandE" hidden></p>
+      <label for="aivRqWeb">${TR('Website (optional)','الموقع الإلكتروني (اختياري)')}</label><input id="aivRqWeb" name="website" maxlength="120" dir="ltr" placeholder="example.com" aria-describedby="aivRqWebE"><p class="fe" id="aivRqWebE" hidden></p>
+      <label for="aivRqC">${TR('Country','البلد')}</label><select id="aivRqC" name="country">${C.map(sel).join('')}</select>
+      <label for="aivRqName">${TR('Your name (optional)','اسمك (اختياري)')}</label><input id="aivRqName" name="name" maxlength="80" dir="auto" autocomplete="name" value="${esc(u.name||'')}">
+      <label for="aivRqEmail">${TR('Email','البريد الإلكتروني')} <span class="rq" aria-hidden="true">*</span></label><input id="aivRqEmail" name="email" type="email" required aria-required="true" maxlength="200" dir="ltr" autocomplete="email" value="${esc(u.email||'')}" aria-describedby="aivRqEmailE"><p class="fe" id="aivRqEmailE" hidden></p>
+      <label for="aivRqPhone">${TR('Mobile / WhatsApp (optional)','الجوال / واتساب (اختياري)')}</label><input id="aivRqPhone" name="phone" type="tel" maxlength="30" dir="ltr" autocomplete="tel" placeholder="+966">
       <input name="website2" tabindex="-1" autocomplete="off" hidden>
-      <button class="btn lg" type="submit">${TR('Book my free check','احجز فحصي المجاني')}</button>
+      <p class="muted small" style="margin:4px 0 0">${TR('<span class="rq">*</span> Required','<span class="rq">*</span> مطلوب')}</p>
+      <button class="btn lg" type="submit">${TR('Book my free check','احجز فحصي المجاني')}</button><p class="fe" id="aivRqErr" role="alert" hidden></p>
       ${u.email?'':`<p class="muted small">${TR('Already a customer?','عميل لدينا؟')} <button type="button" class="linkbtn" id="aivSignIn">${TR('Sign in','سجّل الدخول')}</button></p>`}</form></div>`;
   const si=$('aivSignIn');if(si)si.onclick=()=>{ST.acctMode='signin';openAcct()};
-  const F=$('aivReq');F.onsubmit=async e=>{e.preventDefault();const b=F.querySelector('[type=submit]');if(!F.brand.value.trim()||!F.email.value.trim()){toast(TR('Enter your brand name and email.','أدخل اسم علامتك وبريدك الإلكتروني.'));return}
+  const F=$('aivReq');
+  const fErr=(inp,msg)=>{const m=$(inp.id+'E');inp.setAttribute('aria-invalid',msg?'true':'false');inp.classList.toggle('bad',!!msg);if(m){m.hidden=!msg;m.textContent=msg||''}};
+  ['aivRqBrand','aivRqEmail','aivRqWeb'].forEach(id=>{const i=$(id);if(i)i.addEventListener('input',()=>fErr(i,''))});
+  F.onsubmit=async e=>{e.preventDefault();const b=F.querySelector('[type=submit]'),gen=$('aivRqErr');gen.hidden=true;
+    const web=F.website.value.trim().replace(/^https?:\/\//i,'').replace(/\/.*$/,'');
+    const checks=[[F.brand,!F.brand.value.trim()&&TR('Enter your brand name.','أدخل اسم علامتك التجارية.')],
+      [F.website,web&&!/^[^\s.]+(\.[^\s.]+)+$/.test(web)&&TR('Enter a valid website, like example.com, or leave it empty.','أدخل موقعًا صحيحًا مثل example.com، أو اتركه فارغًا.')],
+      [F.email,!F.email.value.trim()?TR('Enter your email address.','أدخل بريدك الإلكتروني.'):!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(F.email.value.trim())&&TR('Enter a valid email address, like name@company.com.','أدخل بريدًا إلكترونيًا صحيحًا، مثل name@company.com.')]];
+    let first=null;checks.forEach(([inp,msg])=>{fErr(inp,msg||'');if(msg&&!first)first=inp});
+    if(first){first.focus();return}
     b.disabled=true;try{await api('/api/ai/request',{method:'POST',body:JSON.stringify({brand:F.brand.value,website:F.website.value,country:F.country.value,name:F.name.value,email:F.email.value,phone:F.phone.value,website2:F.website2.value,lang:LANG})});
       try{pxUser(F.email.value);px('Lead',{content_name:'AI visibility check'})}catch(x){}
       F.innerHTML=`<h3 style="margin-top:0">${TR('Thanks, we have your request','شكرًا، استلمنا طلبك')}</h3><p>${TR('We’ve sent you a confirmation email and will reply within one working day.','أرسلنا لك بريد تأكيد، وسنرد خلال يوم عمل واحد.')}</p>`}
-    catch(x){toast(x.message,6000);b.disabled=false}};
+    catch(x){gen.textContent=x.message;gen.hidden=false;b.disabled=false}};
 }
 // ChatGPT Business Hub: guide the client through claiming their profile, with their corrections ready to paste.
 function aivHubFixes(){const S=(AIV.d.report||{}).says||{},FA=S.facts||[];
