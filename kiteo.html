@@ -77,7 +77,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
 <meta property="og:image" content="https://www.kiteoai.com/kiteo-og.png">
 <meta name="twitter:card" content="summary_large_image">
 <style>html{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>Kiteo: make AI recommend your brand</title>
+<title>Kiteo: see when AI recommends your brand</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
 <style>
@@ -1084,7 +1084,7 @@ html[data-brand=kiteo] .avatar{background:#fff;color:var(--k-navy)}
 .khero2::after{content:"";position:absolute;inset-inline-start:-90px;bottom:-170px;width:320px;height:320px;border-radius:50%;border:40px solid var(--k-yel);opacity:.16}
 .khero2 .wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:56px;align-items:center}
 .khero2 .kicker{background:rgba(255,200,61,.14);color:var(--k-yel);border:1px solid rgba(255,200,61,.4)}
-.khero2 h1{color:#fff;font-size:clamp(40px,5.6vw,68px);font-weight:900;font-stretch:106%;line-height:1.02;letter-spacing:-.03em;margin-top:18px}
+.khero2 h1{color:#fff;font-size:clamp(36px,4.4vw,56px);font-weight:900;font-stretch:106%;line-height:1.02;letter-spacing:-.03em;margin-top:18px}
 .khero2 h1 em{font-style:normal;background:var(--k-yel);color:var(--k-navy);padding:0 .18em;border-radius:12px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .khero2 .lede{font-size:18px;color:var(--k-ice);max-width:52ch;margin-top:20px}
 .khero2 .cta-row{margin-top:28px;display:flex;gap:12px;flex-wrap:wrap}
@@ -1204,6 +1204,29 @@ html[data-brand=kiteo] .fbbtn{background:var(--k-navy);color:#fff;border-color:v
 html[data-brand=kiteo] .page[data-page=khow] .steps3{padding-top:72px}
 @media (max-width:900px){.kexplore .wrap{grid-template-columns:1fr}.kx{min-height:0}}
 .kbook-wrap{max-width:1100px}
+.koffers{margin-top:26px;display:flex;gap:14px 18px;flex-wrap:wrap;align-items:flex-start}
+[dir=rtl] .ksample span{display:inline-block;transform:scaleX(-1)}
+.koff{display:flex;flex-direction:column;gap:8px;max-width:330px}
+.koff .btn{justify-content:center}
+.knote{margin:0;font-size:13.5px;line-height:1.45;opacity:.85}
+.kqen{margin:-6px 0 0;align-self:flex-end;font-size:13px;color:#4a5b8c;font-style:italic}
+html[lang=ar] .kqen{display:none}
+.krank{display:flex;gap:14px;align-items:center;background:var(--k-yel);border-radius:16px;padding:12px 14px}
+.krank .krk{font:800 30px/1 var(--display,system-ui);color:var(--k-navy);flex:none}
+.krank b{display:block;font-size:16px}.krank span{display:block;font-size:13.5px;line-height:1.4;margin-top:2px}
+.kfind{background:#f1f4ff;border-radius:14px;padding:11px 14px;font-size:14px;line-height:1.45}
+.kfind b{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#4a5b8c;margin-bottom:2px}
+.kfind.kfix{background:#e9f7ef}.kfind.kfix b{color:#1a7f4b}
+.ksample{font-weight:700;color:var(--k-blue);text-decoration:underline;text-underline-offset:3px;font-size:14.5px}
+html[data-brand=kiteo] .fbw:not(.open){display:none!important}
+html[data-brand=kiteo] #kup{display:none!important}
+.flinks .linkbtn{font:inherit;color:inherit;padding:0}
+.kpbill{margin:10px 0 0;font-size:14px;line-height:1.5}.kpbill b{display:block}
+.kpreg{margin:6px 0 0;font-size:13px;opacity:.8}
+.kplan[data-cycle=monthly] .kpbill.y,.kplan[data-cycle=yearly] .kpbill.m,.kplan[data-cycle=monthly] .kpreg.y,.kplan[data-cycle=yearly] .kpreg.m{display:none}
+.kpicks{margin:14px 0 0;padding-inline-start:20px;line-height:1.55}
+.kpnot{font-size:13.5px;background:#f2f5ff;border-radius:12px;padding:10px 12px;margin:12px 0 0}
+
 @media (max-width:1024px){.khero2 .wrap{grid-template-columns:1fr}.kbento{grid-template-columns:repeat(2,minmax(0,1fr))}.ksgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.kbento,.ksgrid{grid-template-columns:1fr}.kc.big,.kc.wide{grid-column:span 1;grid-row:span 1}.kc.big h3{font-size:25px}.khero2{padding-block:48px 64px}.kfeat2,.ksoon{padding-block:64px}.kbars .row{grid-template-columns:80px minmax(0,1fr) 44px}}
 
@@ -1218,7 +1241,7 @@ html[data-brand=kiteo] .page[data-page=khow] .steps3{padding-top:72px}
   <div class="navr">
     <button class="btn ghost sm notr langtog" id="navLang" type="button" lang="ar">العربية</button>
     <button class="btn ghost sm" id="signInBtn" type="button">Sign in</button>
-    <a class="btn sm navcta" href="#kbook">Book a free check</a>
+    <a class="btn sm navcta" href="#kbook">Free AI report</a>
     <div class="prof" id="prof">
       <button class="avatar" id="acctBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Account and settings"><span id="avatarTxt"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span></button>
       <div class="menu" id="profMenu" role="menu" hidden>
@@ -1240,21 +1263,23 @@ html[data-brand=kiteo] .page[data-page=khow] .steps3{padding-top:72px}
   <div>
     <a class="kbfpill kbfonly" href="#kpricing">Black Friday · 33% off <span aria-hidden="true">→</span></a>
     <span class="kicker"><i></i>AI visibility for brands in Saudi Arabia and the GCC</span>
-    <h1>Make AI <em>recommend</em> your brand.</h1>
-    <p class="lede">Shoppers now ask AI what to buy. Kiteo shows you whether ChatGPT, Gemini, Perplexity and Claude recommend you, and what to do about it.</p>
-    <div class="cta-row"><a class="btn lg kbtn-y" id="kHeroMain" href="#book">Book a free AI check</a><a class="btn lg kbtn-line" id="kHeroAlt" href="#k-how-it-works">See how it works</a></div>
+    <h1>See when AI <em>recommends</em> your brand, and what to improve.</h1>
+    <p class="lede">Shoppers now ask AI what to buy. Kiteo checks ChatGPT, Gemini, Perplexity and Claude every week, shows where you’re recommended and who ranks above you, and tells you what to improve.</p>
+    <div class="koffers">
+      <div class="koff"><a class="btn lg kbtn-y" id="kHeroMain" href="#book">Request a free AI visibility report</a><p class="knote" id="kHeroMainN">Free. We email your report within one working day.</p></div>
+      <div class="koff"><a class="btn lg kbtn-line" id="kHeroAlt" href="#site-check">Check my website</a><p class="knote" id="kHeroAltN">Free and instant. Needs your website and email.</p></div>
+    </div>
     <p class="knext" id="kHeroNext" hidden></p>
-    <p class="ksclink notr"><a href="#site-check" data-ksc>Free tool: can AI read your website? <span aria-hidden="true">→</span></a></p>
   </div>
-  <div aria-label="Example Kiteo report">
+  <div aria-label="Example Kiteo result">
     <div class="kchat">
-      <div class="kch"><span>A shopper asks an AI assistant</span><span class="kpill">Example</span></div>
+      <div class="kch"><span>A shopper asks ChatGPT</span><span class="kpill">Example</span></div>
       <div class="kq notr" dir="rtl" lang="ar">وش أفضل عطر عود في الرياض؟</div>
-      <ol class="kans">
-        <li><span class="n">1</span><span>Competitor A</span></li>
-        <li><span class="n">2</span><span>Competitor B</span></li>
-        <li class="you"><span class="n">3</span><span>Your brand</span><span class="r" dir="ltr">3 / 5</span></li>
-      </ol>
+      <p class="kqen">“What’s the best oud perfume in Riyadh?”</p>
+      <div class="krank"><span class="krk" dir="ltr">#3</span><div><b>Your brand ranked #3</b><span>for “Best oud perfume in Riyadh”, after Competitors A and B</span></div></div>
+      <div class="kfind"><b>Why you’re not #1</b><span>ChatGPT cites two Riyadh gift guides that list Competitors A and B. Neither mentions you.</span></div>
+      <div class="kfind kfix"><b>What to do</b><span>Get listed in those two guides with your prices and branch addresses.</span></div>
+      <a class="ksample" href="/media/kiteo-sample-report.pdf" target="_blank" rel="noopener">See a sample report <span aria-hidden="true">→</span></a>
     </div>
   </div>
 </div></header>
@@ -1268,8 +1293,8 @@ html[data-brand=kiteo] .page[data-page=khow] .steps3{padding-top:72px}
 </div></section>
 
 <section class="ctaband"><svg class="cta-sky" viewBox="0 0 520 160" aria-hidden="true"><use href="#ill-sky"/></svg><div class="wrap cta-inner">
-  <div><h2>See what AI says about you</h2><p>Book a free AI check. We reply within one working day with your results and next steps.</p></div>
-  <div class="cta-row"><a class="btn lg light" href="#book">Book a free AI check</a></div>
+  <div><h2>See what AI says about you</h2><p>Request a free AI visibility report. We email it within one working day.</p></div>
+  <div class="cta-row"><a class="btn lg light" href="#book">Request a free AI visibility report</a></div>
 </div></section>
 </div>
 
@@ -1330,8 +1355,8 @@ html[data-brand=kiteo] .page[data-page=khow] .steps3{padding-top:72px}
 </div></section>
 
 <section class="ctaband"><svg class="cta-sky" viewBox="0 0 520 160" aria-hidden="true"><use href="#ill-sky"/></svg><div class="wrap cta-inner">
-  <div><h2>See what AI says about you</h2><p>Book a free AI check. We reply within one working day with your results and next steps.</p></div>
-  <div class="cta-row"><a class="btn lg light" href="#book">Book a free AI check</a></div>
+  <div><h2>See what AI says about you</h2><p>Request a free AI visibility report. We email it within one working day.</p></div>
+  <div class="cta-row"><a class="btn lg light" href="#book">Request a free AI visibility report</a></div>
 </div></section>
 </div>
 
@@ -1356,8 +1381,8 @@ html[data-brand=kiteo] .page[data-page=khow] .steps3{padding-top:72px}
 </div></section>
 
 <section class="ctaband"><svg class="cta-sky" viewBox="0 0 520 160" aria-hidden="true"><use href="#ill-sky"/></svg><div class="wrap cta-inner">
-  <div><h2>See what AI says about you</h2><p>Book a free AI check. We reply within one working day with your results and next steps.</p></div>
-  <div class="cta-row"><a class="btn lg light" href="#book">Book a free AI check</a></div>
+  <div><h2>See what AI says about you</h2><p>Request a free AI visibility report. We email it within one working day.</p></div>
+  <div class="cta-row"><a class="btn lg light" href="#book">Request a free AI visibility report</a></div>
 </div></section>
 </div>
 
@@ -1484,9 +1509,8 @@ html[data-brand=kiteo] .page[data-page=khow] .steps3{padding-top:72px}
 <div class="page" data-page="kpricing" hidden>
 <section class="kprice"><div class="wrap">
   <div class="kphead">
-    <span class="kbf kbfonly">Black Friday · 33% off</span>
+    <span class="kbf kbfonly">Black Friday price · ends 10 December 2026</span>
     <h1>One plan. Everything Kiteo does.</h1>
-    <p class="kbfonly">Our Black Friday prices are 33% off the regular price. Offer ends 10 December 2026.</p>
   </div>
   <ol class="ksteps" id="kSteps" aria-label="How to get started">
     <li data-s="1"><span class="n">1</span><span>Create your account</span></li>
@@ -1500,12 +1524,14 @@ html[data-brand=kiteo] .page[data-page=khow] .steps3{padding-top:72px}
   <article class="kplan" id="kplan" data-cycle="monthly">
     <div class="kplan-top">
       <h2>Kiteo</h2>
-      <div class="kpr m"><s class="num kbfonly" dir="ltr">AED 709</s><b class="num" dir="ltr">AED 475</b><span>per month</span></div>
-      <div class="kpr y"><s class="num kbfonly" dir="ltr">AED 7,232</s><b class="num" dir="ltr">AED 4,845</b><span>per year</span></div>
-      <p class="kpnote m">Billed monthly. Cancel anytime.</p>
-      <p class="kpnote y">AED 404 a month, billed once a year. You save 15%.</p>
+      <div class="kpr m"><b class="num" dir="ltr" id="kpAmtM">AED 475</b><span>per month</span></div>
+      <div class="kpr y"><b class="num" dir="ltr" id="kpAmtY">AED 4,845</b><span>per year</span></div>
+      <p class="kpreg m kbfonly">Black Friday price. Regular price AED 709 a month.</p>
+      <p class="kpreg y kbfonly">Black Friday price. Regular price AED 7,232 a year.</p>
       <a class="btn lg kbtn-y kpbuy" id="kpBuy" href="#kpricing">Subscribe now</a>
       <a class="btn lg kbtn-y kpbuy" id="kpDash" href="#ai" hidden>Open my dashboard</a>
+      <p class="kpbill m" id="kpBillM"><b>AED 475 billed monthly, before tax.</b><span>Renews each month at AED 475 until you cancel. Cancel anytime.</span></p>
+      <p class="kpbill y" id="kpBillY"><b>AED 4,845 billed annually, before tax.</b><span>15% less than paying monthly for 12 months (12 × AED 475 = AED 5,700). Renews each year at AED 4,845 until you cancel.</span></p>
       <a class="btn kbtn-line kpportal" id="kpPortal" href="#kpricing" hidden>Manage my subscription</a>
       <p class="kpstate" id="kpState" role="status" hidden></p>
       <form class="kpoffer" id="kpOffer" novalidate><p class="kpo-t" id="kpOfferT">Not ready yet? We’ll email you the 20% code.</p><div class="kpo-r"><input type="email" name="email" id="kpOfferE" autocomplete="email" dir="ltr" placeholder="you@company.com" required aria-label="Email"><button class="btn" type="submit" id="kpOfferB" style="color:#0a1f5c;border:1.5px solid #0a1f5c;background:transparent">Email me the code</button></div><input name="website2" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true"><p class="kpo-m" id="kpOfferM" role="status" hidden></p></form>
@@ -1523,7 +1549,7 @@ html[data-brand=kiteo] .page[data-page=khow] .steps3{padding-top:72px}
     </ul>
   </article>
   <p class="kpfoot">Prices are shown before tax. If VAT applies, it's added at checkout. Secure payment by Stripe.</p>
-  <p class="kpfoot">Not ready yet? <a href="#kbook">Book a free AI check</a></p>
+  <p class="kpfoot">Not ready yet? <a href="#kbook">Request a free AI visibility report</a></p>
 </div></section>
 </div>
 
@@ -1574,7 +1600,7 @@ html[data-brand=kiteo] .page[data-page=khow] .steps3{padding-top:72px}
 <div class="page" data-page="terms" hidden><!-- not used on kiteoai.com --></div>
 
 <div class="toast" id="toast" role="status" hidden></div>
-<footer><div class="wrap"><span>© 2026 Baan Technology Services FZC · Licence no. 4432799.01, Sharjah Publishing City Free Zone · Kiteo is a product of Baan Technology Services FZC · <a href="mailto:admin@kiteoai.com">admin@kiteoai.com</a></span><nav class="flinks" aria-label="Legal"><a href="mailto:admin@kiteoai.com" id="footPortal" hidden>Manage subscription</a><a href="#khow">How it works</a><a href="#kpricing">Pricing</a><a href="/privacy" data-go-page="privacy">Privacy policy</a><a href="/terms" data-go-page="terms">Terms of use</a><a href="/data-deletion" data-go-page="data-deletion">Data deletion</a></nav></div></footer>
+<footer><div class="wrap"><span>© 2026 Baan Technology Services FZC · Licence no. 4432799.01, Sharjah Publishing City Free Zone · Kiteo is a product of Baan Technology Services FZC · <a href="mailto:admin@kiteoai.com">admin@kiteoai.com</a></span><nav class="flinks" aria-label="Legal"><a href="mailto:admin@kiteoai.com" id="footPortal" hidden>Manage subscription</a><a href="#khow">How it works</a><a href="#kpricing">Pricing</a><a href="#updates" data-kup>What’s new in AI</a><button type="button" class="linkbtn" data-feedback>Send feedback</button><a href="/privacy" data-go-page="privacy">Privacy policy</a><a href="/terms" data-go-page="terms">Terms of use</a><a href="/data-deletion" data-go-page="data-deletion">Data deletion</a></nav></div></footer>
 
 <script id="engine">/* ================= OptiROAS engine: ingest + audit (pure functions) ================= */
 const DAY=86400000;
@@ -3078,9 +3104,7 @@ function seasonsAhead(today,days,grp){const lim=isoDay(Date.parse(today)+days*DA
 </script>
 <script id="ui">
 if(window.KITEO){try{const L=document.querySelector('nav.top .logo');if(L){L.setAttribute('aria-label','Kiteo home');L.innerHTML='<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 2 22 11 13 20 4 11Z" fill="#3d6bff"/><path d="M13 2V20M4 11H22" stroke="#fff" stroke-width="1.4"/><path d="M13 20c-1 2 1 3 0 5" fill="none" stroke="var(--hi)" stroke-width="1.8" stroke-linecap="round"/></svg><span class="notr">Kiteo</span>'}
-  const F=document.querySelector('footer .wrap > span');if(F)F.innerHTML='© 2026 Baan Technology Services FZC · Licence no. 4432799.01, Sharjah Publishing City Free Zone · Kiteo is a product of Baan Technology Services FZC · <a href="mailto:admin@kiteoai.com">admin@kiteoai.com</a>';
-  const FN=document.querySelector('footer nav.flinks');if(FN)FN.innerHTML='<a href="mailto:admin@kiteoai.com" id="footPortal" hidden>Manage subscription</a><a href="#khow">How it works</a><a href="#kpricing">Pricing</a><a href="/privacy" data-go-page="privacy">Privacy policy</a><a href="/terms" data-go-page="terms">Terms of use</a><a href="/data-deletion" data-go-page="data-deletion">Data deletion</a>';
-  document.title='Kiteo: make AI recommend your brand';const md=document.querySelector('meta[name=description]');if(md)md.content='Kiteo shows whether ChatGPT, Gemini, Perplexity and Claude recommend your brand, what they say about you, and how to rise above competitors. Built for Saudi Arabia and the GCC.'}catch(e){}}
+  document.title='Kiteo: see when AI recommends your brand';const md=document.querySelector('meta[name=description]');if(md)md.content='Kiteo shows whether ChatGPT, Gemini, Perplexity and Claude recommend your brand, what they say about you, and how to rise above competitors. Built for Saudi Arabia and the GCC.'}catch(e){}}
 /* ================= AI visibility: recommendations, search demand, visits from AI assistants ================= */
 const AIV={tab:'recs',d:null,busy:false,ticking:false};
 const AIE={chatgpt:'#10a37f',gemini:'#4285f4',perplexity:'#1f8a99',claude:'#d97757'};
@@ -3280,8 +3304,15 @@ const KSTRIPE={monthly:'https://buy.stripe.com/7sY8wI8AvbxXe0QamP7N607',yearly:'
 const KPRICE={monthly:475,yearly:4845};
 // Black Friday offer ends at the end of 10 December 2026 (Dubai). After that the badge, pill and struck-through prices hide themselves.
 const KBF_END=Date.parse('2026-12-11T00:00:00+04:00');if(Date.now()>=KBF_END)document.documentElement.classList.add('kbf-over');
+// After the offer: if regular-price payment links are set here, the page and checkout switch together. Until then both stay at the prices above.
+const KSTRIPE_REG={monthly:'',yearly:''},KPRICE_REG={monthly:709,yearly:7232};
+if(Date.now()>=KBF_END&&KSTRIPE_REG.monthly&&KSTRIPE_REG.yearly){KSTRIPE.monthly=KSTRIPE_REG.monthly;KSTRIPE.yearly=KSTRIPE_REG.yearly;KPRICE.monthly=KPRICE_REG.monthly;KPRICE.yearly=KPRICE_REG.yearly}
+function kPriceText(){const m=KPRICE.monthly,y=KPRICE.yearly,f=n=>n.toLocaleString('en-US'),sv=Math.round((1-y/(m*12))*100),set=(id,h)=>{const e=$(id);if(e&&!e._en&&!e._enHTML)e.innerHTML=h};
+  if(m===475)return;set('kpAmtM','AED '+f(m));set('kpAmtY','AED '+f(y));
+  set('kpBillM',`<b>${TR(`AED ${f(m)} billed monthly, before tax.`,`${f(m)} درهم تُدفع شهريًا، قبل الضريبة.`)}</b><span>${TR(`Renews each month at AED ${f(m)} until you cancel. Cancel anytime.`,`يتجدد كل شهر بـ ${f(m)} درهم حتى تلغي. يمكنك الإلغاء في أي وقت.`)}</span>`);
+  set('kpBillY',`<b>${TR(`AED ${f(y)} billed annually, before tax.`,`${f(y)} درهم تُدفع سنويًا، قبل الضريبة.`)}</b><span>${TR(`${sv}% less than paying monthly for 12 months (12 × AED ${f(m)} = AED ${f(m*12)}). Renews each year at AED ${f(y)} until you cancel.`,`أقل بـ ${sv}% من الدفع الشهري لمدة 12 شهرًا (12 × ${f(m)} = ${f(m*12)} درهم). يتجدد كل سنة بـ ${f(y)} درهم حتى تلغي.`)}</span>`)}
 const kPayLink=c=>{const b=KSTRIPE[c]||'',u=ST.me&&ST.me.user;return b&&u?`${b}?client_reference_id=${encodeURIComponent(u.id)}&prefilled_email=${encodeURIComponent(u.email)}`:b};
-function kPriceInit(){const P=$('kplan');if(!P)return;const u=ST.me&&ST.me.user,sub=u&&u.plan==='kiteo';
+function kPriceInit(){const P=$('kplan');if(!P)return;try{kPriceText()}catch(x){}const u=ST.me&&ST.me.user,sub=u&&u.plan==='kiteo';
   const set=c=>{P.dataset.cycle=c;document.querySelectorAll('.kcycle button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===c)))};
   if(!P._on){P._on=1;document.querySelectorAll('.kcycle button').forEach(b=>b.onclick=()=>set(b.dataset.c));
     $('kpBuy').onclick=e=>{e.preventDefault();e.stopPropagation();const c=P.dataset.cycle,u=ST.me&&ST.me.user; // stopPropagation: the site-wide #link router would otherwise send the visitor straight back to pricing
@@ -3329,8 +3360,10 @@ function kTourAuto(D){if(!window.KITEO||!D||!D.allowed)return;const R=D.report,B
   if(AIV.tab==='setup'&&!B)setTimeout(()=>kTour('setup'),600);
   else if(B&&R.batch&&!R.progress&&AIV.tab==='recs')setTimeout(()=>kTour('results'),800)}
 function kHeroSync(){const M=$('kHeroMain'),A=$('kHeroAlt'),N=$('kHeroNext');if(!M||!window.KITEO)return;const u=ST.me&&ST.me.user;
-  if(!u){M.textContent='Book a free AI check';M.href='#book';A.textContent='See how it works';A.href='#k-how-it-works';N.hidden=true;return}
-  const on=!!((ST.me.user&&ST.me.user.ai)||u.plan==='kiteo');M.textContent='Start my AI check';M.href=on?'#ai':'#kpricing';A.textContent='Book a free AI check';A.href='#book';
+  const MN=$('kHeroMainN');A.textContent=TR('Check my website','افحص موقعي');A.href='#site-check';
+  if(!u){M.textContent=TR('Request a free AI visibility report','اطلب تقرير ظهورك المجاني');M.href='#book';if(MN)MN.hidden=false;N.hidden=true;return}
+  if(MN)MN.hidden=true;
+  const on=!!((ST.me.user&&ST.me.user.ai)||u.plan==='kiteo');M.textContent=TR('Start my AI check','ابدأ فحصي');M.href=on?'#ai':'#kpricing';
   N.textContent=on?'Your dashboard is ready. Set up your brand and your first check starts straight away.':'Next step: choose your plan. Right after paying you set up your brand and your first check starts.';N.hidden=false}
 function kStepsSync(){const S=$('kSteps');if(!S)return;const u=ST.me&&ST.me.user,on=!!(u&&((ST.me.user&&ST.me.user.ai)||u.plan==='kiteo')),cur=!u?1:on?3:2;
   S.querySelectorAll('li').forEach(li=>{const n=+li.dataset.s;li.className=n<cur?'done':n===cur?'now':''})}
@@ -3347,22 +3380,26 @@ function aivPitch(el){
   const C=[['SA','Saudi Arabia','السعودية'],['AE','United Arab Emirates','الإمارات'],['KW','Kuwait','الكويت'],['QA','Qatar','قطر'],['BH','Bahrain','البحرين'],['OM','Oman','عُمان'],['EG','Egypt','مصر']];
   el.innerHTML=`<div class="aivpitch"><div><span class="kicker"><i></i>${TR('AI visibility','الظهور في الذكاء الاصطناعي')}</span>
     <h1>${TR('Is AI recommending your brand?','هل يوصي الذكاء الاصطناعي بعلامتك التجارية؟')}</h1>
-    <p class="lede">${TR('Shoppers in Saudi Arabia and the Gulf now ask ChatGPT, Gemini, Perplexity and Claude what to buy. We check what they recommend in your category, in Arabic and English, and build a plan with you to get recommended.','المتسوقون في السعودية والخليج صاروا يسألون ChatGPT وGemini وPerplexity وClaude ماذا يشترون. نفحص بماذا توصي هذه المساعدات في فئتك، بالعربية والإنجليزية، ونضع معك خطة لتصبح من المرشّحين.')}</p>
-    ${window.KITEO?`<p style="margin:4px 0 18px"><a class="btn lg kbtn-y" href="#kpricing">${TR('See plans: Black Friday 33% off','شوف الباقات: خصم 33% للجمعة البيضاء')}</a></p>`:''}<ul class="ticks"><li>${TR('Who AI recommends instead of you, and why','من يرشّح الذكاء الاصطناعي بدلًا منك، ولماذا')}</li><li>${TR('The websites AI trusts in your category','المواقع التي يثق بها الذكاء الاصطناعي في فئتك')}</li><li>${TR('How many people search for your brand, and how many visits AI sends you','كم شخصًا يبحث عن علامتك، وكم زيارة يرسلها لك الذكاء الاصطناعي')}</li><li>${TR('A clear plan, and our team to help you carry it out','خطة واضحة، وفريقنا ليساعدك في تنفيذها')}</li></ul></div>
-    <form class="card aivform aivreq" id="aivReq" novalidate><h3 style="margin-top:0">${TR('Book a free AI visibility check','احجز فحصًا مجانيًا لظهورك في الذكاء الاصطناعي')}</h3>
-      <p class="muted small">${TR('We reply within one working day with your results and next steps.','نرد خلال يوم عمل واحد بالنتائج والخطوات التالية.')}</p>
+    <p class="lede">${TR('Shoppers in Saudi Arabia and the Gulf now ask ChatGPT, Gemini, Perplexity and Claude what to buy. We check what they recommend in your category, in Arabic and English, and show you what to improve.','المتسوقون في السعودية والخليج صاروا يسألون ChatGPT وGemini وPerplexity وClaude ماذا يشترون. نفحص بماذا توصي هذه المساعدات في فئتك، بالعربية والإنجليزية، ونوضح لك ما الذي تحسّنه.')}</p>
+    <h3 style="margin:18px 0 0">${TR('What your free report includes','ماذا يتضمن تقريرك المجاني')}</h3><ul class="ticks kpicks"><li>${TR('3 customer questions in your category, asked in Arabic and English on ChatGPT, Gemini, Perplexity and Claude, for your country','3 أسئلة يطرحها عملاؤك في فئتك، بالعربية والإنجليزية، على ChatGPT وGemini وPerplexity وClaude، في بلدك')}</li><li>${TR('Where you rank, and which competitors AI recommends instead of you','ترتيبك، ومن يرشّح الذكاء الاصطناعي من المنافسين بدلًا منك')}</li><li>${TR('What each assistant says when asked about your brand by name, and what it gets wrong','ماذا يقول كل مساعد عند سؤاله عن علامتك بالاسم، وما الذي يخطئ فيه')}</li><li>${TR('The first steps of your action plan','الخطوات الأولى من خطة العمل')}</li></ul>
+    <p class="kpnot">${TR('Not in the free report: visits that AI sends to your website, which need read access to your Google Analytics 4, and monthly search demand for your brand. Both come with the paid plan. You don’t need to share any account access for the free report.','لا يشمل التقرير المجاني: الزيارات التي يرسلها الذكاء الاصطناعي إلى موقعك، وتتطلب صلاحية قراءة لحساب Google Analytics 4، وحجم البحث الشهري عن علامتك. كلاهما ضمن الباقة المدفوعة. لا تحتاج لمشاركة أي صلاحيات للحصول على التقرير المجاني.')}</p>
+    <p class="small" style="margin:12px 0 0"><a href="/media/kiteo-sample-report.pdf" target="_blank" rel="noopener" style="font-weight:700">${TR('See a sample report →','شاهد تقريرًا نموذجيًا ←')}</a>${window.KITEO?` · <a href="#kpricing">${TR('Ready to start now? See plans and pricing','جاهز تبدأ الآن؟ شاهد الباقات والأسعار')}</a>`:''}</p></div>
+    <form class="card aivform aivreq" id="aivReq" novalidate><h3 style="margin-top:0">${TR('Request a free AI visibility report','اطلب تقرير ظهورك المجاني')}</h3>
+      <p class="muted small">${TR('We email your report within one working day. No payment or account access needed.','نرسل تقريرك بالبريد خلال يوم عمل واحد. بدون دفع وبدون مشاركة صلاحيات.')}</p>
       <label for="aivRqBrand">${TR('Brand name','اسم العلامة التجارية')} <span class="rq" aria-hidden="true">*</span></label><input id="aivRqBrand" name="brand" required aria-required="true" maxlength="80" dir="auto" aria-describedby="aivRqBrandE"><p class="fe" id="aivRqBrandE" hidden></p>
       <label for="aivRqWeb">${TR('Website (optional)','الموقع الإلكتروني (اختياري)')}</label><input id="aivRqWeb" name="website" maxlength="120" dir="ltr" placeholder="example.com" aria-describedby="aivRqWebE"><p class="fe" id="aivRqWebE" hidden></p>
       <label for="aivRqC">${TR('Country','البلد')}</label><select id="aivRqC" name="country">${C.map(sel).join('')}</select>
       <label for="aivRqName">${TR('Your name (optional)','اسمك (اختياري)')}</label><input id="aivRqName" name="name" maxlength="80" dir="auto" autocomplete="name" value="${esc(u.name||'')}">
       <label for="aivRqEmail">${TR('Email','البريد الإلكتروني')} <span class="rq" aria-hidden="true">*</span></label><input id="aivRqEmail" name="email" type="email" required aria-required="true" maxlength="200" dir="ltr" autocomplete="email" value="${esc(u.email||'')}" aria-describedby="aivRqEmailE"><p class="fe" id="aivRqEmailE" hidden></p>
-      <label for="aivRqPhone">${TR('Mobile / WhatsApp (optional)','الجوال / واتساب (اختياري)')}</label><input id="aivRqPhone" name="phone" type="tel" maxlength="30" dir="ltr" autocomplete="tel" placeholder="+966">
+      <label for="aivRqPhone">${TR('Mobile / WhatsApp (optional)','الجوال / واتساب (اختياري)')}</label><input id="aivRqPhone" name="phone" type="tel" maxlength="30" dir="ltr" autocomplete="tel" placeholder="+966 5X XXX XXXX">
       <input name="website2" tabindex="-1" autocomplete="off" hidden>
       <p class="muted small" style="margin:4px 0 0">${TR('<span class="rq">*</span> Required','<span class="rq">*</span> مطلوب')}</p>
-      <button class="btn lg" type="submit">${TR('Book my free check','احجز فحصي المجاني')}</button><p class="fe" id="aivRqErr" role="alert" hidden></p>
+      <button class="btn lg" type="submit">${TR('Request my free report','اطلب تقريري المجاني')}</button><p class="fe" id="aivRqErr" role="alert" hidden></p>
       ${u.email?'':`<p class="muted small">${TR('Already a customer?','عميل لدينا؟')} <button type="button" class="linkbtn" id="aivSignIn">${TR('Sign in','سجّل الدخول')}</button></p>`}</form></div>`;
   const si=$('aivSignIn');if(si)si.onclick=()=>{ST.acctMode='signin';openAcct()};
-  const F=$('aivReq');
+  const F=$('aivReq');{const DC={SA:'+966 5X XXX XXXX',AE:'+971 5X XXX XXXX',KW:'+965 XXXX XXXX',QA:'+974 XXXX XXXX',BH:'+973 XXXX XXXX',OM:'+968 XXXX XXXX',EG:'+20 1X XXXX XXXX'},cs=$('aivRqC'),ph=$('aivRqPhone');
+    try{const rc=(typeof regionCur==='function'?regionCur():'');const m={AED:'AE',SAR:'SA',KWD:'KW',QAR:'QA',BHD:'BH',OMR:'OM',EGP:'EG'}[rc];if(m)cs.value=m}catch(x){}
+    const sync=()=>{ph.placeholder=DC[cs.value]||'+966'};sync();cs.addEventListener('change',sync)}
   const fErr=(inp,msg)=>{const m=$(inp.id+'E');inp.setAttribute('aria-invalid',msg?'true':'false');inp.classList.toggle('bad',!!msg);if(m){m.hidden=!msg;m.textContent=msg||''}};
   ['aivRqBrand','aivRqEmail','aivRqWeb'].forEach(id=>{const i=$(id);if(i)i.addEventListener('input',()=>fErr(i,''))});
   F.onsubmit=async e=>{e.preventDefault();const b=F.querySelector('[type=submit]'),gen=$('aivRqErr');gen.hidden=true;
@@ -3374,7 +3411,7 @@ function aivPitch(el){
     if(first){first.focus();return}
     b.disabled=true;try{await api('/api/ai/request',{method:'POST',body:JSON.stringify({brand:F.brand.value,website:F.website.value,country:F.country.value,name:F.name.value,email:F.email.value,phone:F.phone.value,website2:F.website2.value,lang:LANG})});
       try{pxUser(F.email.value);px('Lead',{content_name:'AI visibility check'})}catch(x){}
-      F.innerHTML=`<h3 style="margin-top:0">${TR('Thanks, we have your request','شكرًا، استلمنا طلبك')}</h3><p>${TR('We’ve sent you a confirmation email and will reply within one working day.','أرسلنا لك بريد تأكيد، وسنرد خلال يوم عمل واحد.')}</p>`}
+      F.innerHTML=`<h3 style="margin-top:0">${TR('Thanks, we have your request','شكرًا، استلمنا طلبك')}</h3><p>${TR('We’ve sent you a confirmation email and will email your report within one working day.','أرسلنا لك بريد تأكيد، وسنرسل تقريرك خلال يوم عمل واحد.')}</p>`}
     catch(x){gen.textContent=x.message;gen.hidden=false;b.disabled=false}};
 }
 // ChatGPT Business Hub: guide the client through claiming their profile, with their corrections ready to paste.
@@ -3534,7 +3571,7 @@ function aivGaBox(){
   const D=AIV.d,B=(D.report&&D.report.brand)||{};if(!D.gaEmail)return '';
   if(B.ga_property)return `<div class="card aivga"><div class="aivbar" style="margin:0"><div><b>${TR('Google Analytics connected','Google Analytics مربوط')}</b> <span class="muted small">· ${TR('property','الخاصية')} ${esc(B.ga_property)}${B.ga_synced_at?' · '+TR('updated','حُدّث')+' '+new Date(B.ga_synced_at).toLocaleDateString(LANG==='ar'?'ar':'en-GB'):''} · ${TR('refreshes every week','يتحدّث كل أسبوع')}</span>
     ${B.ga_error?`<div class="ferr small">${esc(B.ga_error)}</div>`:''}</div><div class="row" style="gap:8px"><button class="btn quiet sm" type="button" id="aivGaSync">${TR('Refresh now','حدّث الآن')}</button><button class="linkbtn small" type="button" id="aivGaOff">${TR('Disconnect','فصل')}</button></div></div></div>`;
-  return `<div class="card aivga"><h3>${TR('Connect Google Analytics','اربط Google Analytics')}</h3><p class="muted small">${TR('One minute, once. OptiROAS then updates your AI visits every week. You can remove access any time from the same screen.','دقيقة واحدة، مرة واحدة. بعدها يحدّث OptiROAS زياراتك من الذكاء الاصطناعي كل أسبوع. ويمكنك إلغاء الوصول في أي وقت من الشاشة نفسها.')}</p>
+  return `<div class="card aivga"><h3>${TR('Connect Google Analytics','اربط Google Analytics')}</h3><p class="muted small">${TR(`One minute, once. ${window.KITEO?'Kiteo':'OptiROAS'} then updates your AI visits every week. You can remove access any time from the same screen.`,`دقيقة واحدة، مرة واحدة. بعدها يحدّث ${window.KITEO?'Kiteo':'OptiROAS'} زياراتك من الذكاء الاصطناعي كل أسبوع. ويمكنك إلغاء الوصول في أي وقت من الشاشة نفسها.`)}</p>
     <ol class="small aivsteps"><li>${TR('Copy this email:','انسخ هذا البريد:')} <code class="notr" dir="ltr">${esc(D.gaEmail)}</code> <button type="button" class="linkbtn" id="aivGaCopy">${TR('Copy','نسخ')}</button></li>
     <li>${TR('In Google Analytics, open <b>Admin</b> → <b>Property access management</b> → <b>+</b> → <b>Add users</b>. Paste the email, choose the role <b>Viewer</b>, untick “Notify by email”, and click <b>Add</b>.','في Google Analytics افتح <b>المشرف</b> ← <b>إدارة الوصول إلى الخاصية</b> ← <b>+</b> ← <b>إضافة مستخدمين</b>. الصق البريد، واختر دور <b>مُشاهد</b>، وألغِ «إشعار عبر البريد»، ثم اضغط <b>إضافة</b>.')}</li>
     <li>${TR('Open <b>Admin</b> → <b>Property details</b>, copy the <b>Property ID</b> (a number like 312345678) and paste it here:','افتح <b>المشرف</b> ← <b>تفاصيل الخاصية</b>، وانسخ <b>معرّف الخاصية</b> (رقم مثل 312345678) والصقه هنا:')}</li></ol>
@@ -4670,7 +4707,7 @@ function go(pg,anchor){
   $('navAudit').hidden=!ST.files.length;
   try{history.replaceState(null,'',PRETTY?(LEGAL.includes(pg)?'/'+pg:'/'+(pg==='home'?location.search:'#'+(pg==='audit'?'audit-report':pg))):(pg==='home'?location.pathname+location.search:'#'+(pg==='audit'?'audit-report':pg)))}catch(e){}
   document.title=({ai:'AI visibility',privacy:'Privacy policy',terms:'Terms of use','data-deletion':'Data deletion',pricing:'Pricing',faq:'FAQ',how:'How it works',platforms:'Platforms',delivered:'Delivered ROAS',pillars:'12-pillar audit',calculator:'Spend calculator',start:'Run an audit',audit:'Your audit',welcome:'Welcome'}[pg]||'')?(({ai:'AI visibility',privacy:'Privacy policy',terms:'Terms of use','data-deletion':'Data deletion',pricing:'Pricing',faq:'FAQ',how:'How it works',platforms:'Platforms',delivered:'Delivered ROAS',pillars:'12-pillar audit',calculator:'Spend calculator',start:'Run an audit',audit:'Your audit',welcome:'Welcome'})[pg]+' · OptiROAS'):"OptiROAS: find the ad spend that isn't paying you back";if(typeof i18Doc==='function')i18Doc();
-  if(window.KITEO)document.title=pg==='khome'?'Kiteo: make AI recommend your brand':({kfeatures:'What you get · Kiteo',khow:'How it works · Kiteo',ksoon:'Coming soon · Kiteo',kpricing:'Pricing · Kiteo',kprivacy:'Privacy policy · Kiteo',kterms:'Terms of use · Kiteo',kdeletion:'Data deletion · Kiteo',kbook:'Book a free AI check · Kiteo',ai:'My dashboard · Kiteo'})[pg]||document.title.replace(/OptiROAS: find the ad spend that isn't paying you back/,'Kiteo').replace(/ · OptiROAS$/,' · Kiteo');
+  if(window.KITEO)document.title=pg==='khome'?'Kiteo: see when AI recommends your brand':({kfeatures:'What you get · Kiteo',khow:'How it works · Kiteo',ksoon:'Coming soon · Kiteo',kpricing:'Pricing · Kiteo',kprivacy:'Privacy policy · Kiteo',kterms:'Terms of use · Kiteo',kdeletion:'Data deletion · Kiteo',kbook:'Book a free AI check · Kiteo',ai:'My dashboard · Kiteo'})[pg]||document.title.replace(/OptiROAS: find the ad spend that isn't paying you back/,'Kiteo').replace(/ · OptiROAS$/,' · Kiteo');
   if(anchor&&$(anchor))$(anchor).scrollIntoView({block:'center'});else window.scrollTo(0,0);
   if(pg==='audit')afterRender();
   if(pg==='start')renderWizard();
@@ -4898,6 +4935,7 @@ const I18P=[
  [/^Meta: (.+)$/,'Meta: $1'],[/^Google Ads: (.+)$/,'Google Ads: $1'],
  [/^(\d+) files?$/,'$1 ملفات']
 ];
+Object.assign(I18N.txt,{"Request a free AI visibility report": "اطلب تقرير ظهورك المجاني", "Free. We email your report within one working day.": "مجاني. نرسل تقريرك بالبريد خلال يوم عمل واحد.", "Check my website": "افحص موقعي", "Free and instant. Needs your website and email.": "مجاني وفوري. يحتاج موقعك وبريدك الإلكتروني.", "Shoppers now ask AI what to buy. Kiteo checks ChatGPT, Gemini, Perplexity and Claude every week, shows where you’re recommended and who ranks above you, and tells you what to improve.": "المتسوقون صاروا يسألون الذكاء الاصطناعي ماذا يشترون. يفحص Kiteo كل أسبوع ChatGPT وGemini وPerplexity وClaude، ويوضح أين يُرشَّح نشاطك ومن يسبقك، وما الذي تحسّنه.", "A shopper asks ChatGPT": "متسوّق يسأل ChatGPT", "Example": "مثال", "Your brand ranked #3": "علامتك في المرتبة 3", "for “Best oud perfume in Riyadh”, after Competitors A and B": "في سؤال «أفضل عطر عود في الرياض»، بعد المنافسَين أ وب", "Why you’re not #1": "لماذا لست الأول", "ChatGPT cites two Riyadh gift guides that list Competitors A and B. Neither mentions you.": "يستشهد ChatGPT بدليلَي هدايا في الرياض يذكران المنافسَين أ وب، ولا يذكرك أيٌّ منهما.", "What to do": "ماذا تفعل", "Get listed in those two guides with your prices and branch addresses.": "احرص على الظهور في هذين الدليلين بأسعارك وعناوين فروعك.", "See a sample report": "شاهد تقريرًا نموذجيًا", "Free AI report": "تقرير مجاني", "Request a free AI visibility report. We email it within one working day.": "اطلب تقرير ظهورك المجاني. نرسله بالبريد خلال يوم عمل واحد.", "Black Friday price · ends 10 December 2026": "سعر الجمعة البيضاء · ينتهي 10 ديسمبر 2026", "Black Friday price. Regular price AED 709 a month.": "سعر الجمعة البيضاء. السعر المعتاد 709 درهم شهريًا.", "Black Friday price. Regular price AED 7,232 a year.": "سعر الجمعة البيضاء. السعر المعتاد 7,232 درهم سنويًا.", "AED 475 billed monthly, before tax.": "475 درهم تُدفع شهريًا، قبل الضريبة.", "Renews each month at AED 475 until you cancel. Cancel anytime.": "يتجدد كل شهر بـ 475 درهم حتى تلغي. يمكنك الإلغاء في أي وقت.", "AED 4,845 billed annually, before tax.": "4,845 درهم تُدفع سنويًا، قبل الضريبة.", "15% less than paying monthly for 12 months (12 × AED 475 = AED 5,700). Renews each year at AED 4,845 until you cancel.": "أقل بـ 15% من الدفع الشهري لمدة 12 شهرًا (12 × 475 = 5,700 درهم). يتجدد كل سنة بـ 4,845 درهم حتى تلغي.", "What’s new in AI": "جديد الذكاء الاصطناعي", "Send feedback": "أرسل ملاحظاتك"});I18N.unit=I18N.unit||{};Object.assign(I18N.unit,{"See when AI <em>recommends</em> your brand, and what to improve.": "اعرف متى <em>يرشّح</em> الذكاء الاصطناعي علامتك، وما الذي تحسّنه.", "See a sample report <span aria-hidden=\"true\">→</span>": "شاهد تقريرًا نموذجيًا <span aria-hidden=\"true\">←</span>"});
 const I18_SKIP='#report,script,style,.notr,textarea,input';
 const i18norm=s=>String(s).replace(/\s+/g,' ').trim();
 const I18_DONE=new Set();let I18_BUSY=false;
@@ -4953,7 +4991,7 @@ const PERSON_SVG=`<span class="ico-person">${$('avatarTxt').innerHTML}</span><sp
 function syncAcctBtn(){try{$('dzMeta').hidden=!canConn()}catch(e){}
   const u=ST.me&&ST.me.user;
   document.body.classList.toggle('ws',wsUser());document.body.classList.toggle('aiok',!!(API_OK&&ST.me&&ST.me.user&&ST.me.user.ai));
-  {const c=document.querySelector('nav.top .navcta');if(c){if(window.KITEO){c.textContent=TR('Book a free check','احجز فحصًا مجانيًا');c.setAttribute('href','#book')}else c.textContent=wsUser()?TR('New audit','تدقيق جديد'):TR('Start free','ابدأ مجانًا')}}
+  {const c=document.querySelector('nav.top .navcta');if(c){if(window.KITEO){c.textContent=TR('Free AI report','تقرير مجاني');c.setAttribute('href','#book')}else c.textContent=wsUser()?TR('New audit','تدقيق جديد'):TR('Start free','ابدأ مجانًا')}}
   $('avatarTxt').innerHTML=u?esc(initials(u.name||u.email)):PERSON_SVG;
   $('acctBtn').classList.toggle('in',!!u);$('signInBtn').hidden=!!u;
   {const d=$('navDash');if(d)d.classList.toggle('kout',!(window.KITEO&&u))}
@@ -5956,7 +5994,7 @@ function renderSaved(){
 }
 // Feedback widget
 function feedbackWidget(){
-  const w=document.createElement('div');w.id='fbw';w.className='fbw notr';document.body.appendChild(w);window.openFeedback=()=>draw(true);
+  const w=document.createElement('div');w.id='fbw';w.className='fbw notr';document.body.appendChild(w);window.openFeedback=()=>draw(true);document.addEventListener('click',e=>{if(e.target.closest('[data-feedback]')){e.preventDefault();draw(true)}});
   const draw=open=>{w.classList.toggle('open',!!open);
     if(!open){w.innerHTML=`<button type="button" class="fbbtn" id="fbOpen" aria-label="${TR('Send feedback','أرسل ملاحظاتك')}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>${TR('Feedback','ملاحظاتك')}</span></button>`;$('fbOpen').onclick=()=>draw(true);return}
     const u=ST.me&&ST.me.user;
@@ -6158,10 +6196,12 @@ renderPillarsPage();renderCalcDemo();
 <style>.kwa{position:fixed;inset-inline-start:18px;bottom:18px;z-index:59;display:flex;align-items:center;gap:8px;background:#25d366;color:#fff;text-decoration:none;font:600 14px/1 system-ui,sans-serif;padding:11px 15px;border-radius:999px;box-shadow:0 10px 24px -10px rgba(0,0,0,.45)}.kwa:hover{background:#1ebe5b}.kwa svg{width:20px;height:20px;flex:none}@media(max-width:860px){.kwa{bottom:74px;inset-inline-start:12px;padding:12px}.kwa span{display:none}}@media print{.kwa{display:none}}</style>
 <a class="kwa notr" id="kwa" href="https://wa.me/971528452913" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg><span>WhatsApp</span></a>
 <script>(function(){const a=document.getElementById('kwa');if(!a)return;
-const msg=()=>{const ar=(typeof LANG!=='undefined'&&LANG==='ar')||document.documentElement.lang==='ar';
+const isAr=()=>{try{if(typeof ST!=='undefined'&&ST.lang)return ST.lang==='ar'}catch(e){}return document.documentElement.lang==='ar'};
+const msg=()=>{const ar=isAr();
 return ar?'مرحباً Kiteo، أرغب في معرفة ما يقوله الذكاء الاصطناعي عن نشاطي التجاري.':'Hi Kiteo, I\'d like to know what AI says about my business.'};
-const set=()=>{a.href='https://wa.me/971528452913?text='+encodeURIComponent(msg());const ar=a.href.includes('%D9');a.querySelector('span').textContent=ar?'واتساب':'WhatsApp'};
-set();a.addEventListener('pointerdown',set);a.addEventListener('focus',set);})();</script>
+const set=()=>{const ar=isAr();a.href='https://wa.me/971528452913?text='+encodeURIComponent(msg());a.querySelector('span').textContent=ar?'واتساب':'WhatsApp';a.setAttribute('aria-label',ar?'راسلنا على واتساب':'Message us on WhatsApp')};
+set();a.addEventListener('pointerdown',set);a.addEventListener('focus',set);a.addEventListener('click',set);
+new MutationObserver(set).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});})();</script>
 <!-- Kiteo: free "Can AI read your website?" check (public lead magnet, uses /api/ai/sitecheck). Opens from the hero link or #site-check. -->
 <style>.ksclink{margin:14px 0 0;font-size:15px}.ksclink a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .kscw{position:fixed;inset:0;z-index:81;background:rgba(10,31,92,.5);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px}.kscw[hidden]{display:none}
@@ -6240,11 +6280,11 @@ function render(){const a=ar(),L=a?'ar':'en';p.dir=a?'rtl':'ltr';p.lang=L;
  p.innerHTML='<div class="kuph"><h2 id="kupTitle">'+(a?'جديد منصات الذكاء الاصطناعي':"What's new in AI search")+'</h2><button class="kupx" type="button" aria-label="'+(a?'إغلاق':'Close')+'">×</button></div>'
  +'<p class="kupc">'+(a?'ما يتغير في ChatGPT وGoogle وPerplexity وغيرها، وماذا يعني لنشاطك. آخر مراجعة: ':'What is changing on ChatGPT, Google, Perplexity and more, and what it means for your business. Last checked ')+esc(day(D.checked,a))+'</p>'
  +D.items.map(x=>'<article class="kupi"><div class="kupm"><span class="kupt">'+esc(x.platform)+'</span><span>'+esc(day(x.date,a))+'</span>'+(seen&&x.id>seen?'<span class="kupn">'+(a?'جديد':'New')+'</span>':'')+'</div><h3>'+esc(x.title[L])+'</h3><p>'+esc(x.body[L])+'</p><div class="kupd"><b>'+(a?'ماذا تفعل: ':'What to do: ')+'</b>'+esc(x.todo[L])+'</div>'+(x.url?'<p style="margin:8px 0 0"><a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+(a?'المصدر ←':'Source →')+'</a></p>':'')+'</article>').join('')
- +'<a class="kupcta" href="https://calendly.com/admin-kiteoai/kiteo-15-minute-ai-visibility-call" target="_blank" rel="noopener">'+(a?'اعرف ماذا يقول الذكاء الاصطناعي عنك: احجز فحصاً مجانياً':'See what AI says about you: book a free check')+'</a>';
- p.querySelector('.kupx').onclick=close}
+ +'<a class="kupcta" href="/#book">'+(a?'اطلب تقرير ظهورك المجاني':'Request a free AI visibility report')+'</a>';
+ p.querySelector('.kupx').onclick=close;const c=p.querySelector('.kupcta');if(c)c.onclick=()=>close()}
 function open(){render();w.hidden=false;document.body.style.overflow='hidden';p.querySelector('.kupx').focus();if(typeof track==='function')track('ai_updates_open');seen=D.items[0].id;put('kupSeen',seen);dot()}
-function close(){w.hidden=true;document.body.style.overflow='';b.focus()}
-b.onclick=open;w.addEventListener('click',e=>{if(e.target===w)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!w.hidden)close()});
+function close(){w.hidden=true;document.body.style.overflow=''}
+b.onclick=open;window.kOpenUpdates=()=>{if(D)open()};document.addEventListener('click',e=>{const t=e.target.closest('[data-kup]');if(t&&D){e.preventDefault();e.stopPropagation();open()}},true);w.addEventListener('click',e=>{if(e.target===w)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!w.hidden)close()});
 b.addEventListener('pointerenter',label);document.addEventListener('click',()=>setTimeout(label,50));
 fetch('/media/kiteo-updates.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.items||!j.items.length)return;D=j;b.hidden=false;label();dot();if(/[#&?]updates\b/.test(location.hash+location.search))open()}).catch(()=>{});
 })();</script>
