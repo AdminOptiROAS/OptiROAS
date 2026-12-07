@@ -119,6 +119,7 @@ export function ensureSchema() {
     await sql`alter table site_events add column if not exists site text`;
     await sql`alter table site_events add column if not exists val numeric`;
     await sql`alter table site_events add column if not exists detail text`;
+    await sql`alter table site_events add column if not exists vid text`;
     // Follow-up email series after sign-up (language chosen at sign-up, last step sent, marketing opt-out)
     await sql`alter table users add column if not exists lang text`;
     await sql`alter table users add column if not exists nurture_step int not null default 0`;

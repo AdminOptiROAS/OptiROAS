@@ -12,7 +12,7 @@ import { xlsx } from '../_lib/xlsx.js';
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const uae = d => d ? new Date(d).toLocaleString('sv-SE', { timeZone: 'Asia/Dubai' }).slice(0, 16) : '';
 const list = k => (process.env[k] || '').toLowerCase().split(',').map(s => s.trim()).filter(Boolean);
-const SERVICE = { check: 'Free AI check', reviews: 'Reviews programme', content: 'Content package', listings: 'Listings and placements', commerce: 'Kiteo Commerce waitlist' };
+const SERVICE = { check: 'Free AI check', reviews: 'Reviews programme', content: 'Content package', listings: 'Listings and placements', commerce: 'Kiteo Commerce waitlist', offer: 'KITEO20 code sent by email (pricing page)', sitecheck: 'Free website check', hub: 'ChatGPT Business Hub setup' };
 const COUNTRY = { SA: 'Saudi Arabia', AE: 'UAE', KW: 'Kuwait', QA: 'Qatar', BH: 'Bahrain', OM: 'Oman', EG: 'Egypt' };
 const PAGE = { khome: 'Home', kfeatures: 'What you get', khow: 'How it works', ksoon: 'Coming soon', kpricing: 'Pricing', kbook: 'Book a free check',
   kprivacy: 'Privacy policy', kterms: 'Terms of use', kdeletion: 'Data deletion', ai: 'Dashboard', account: 'Account', signin: 'Sign in', reset: 'Password reset' };
@@ -53,6 +53,14 @@ export default async function handler(req, res) {
   const e1 = await evs('24 hours', '0 hours'), e0 = await evs('48 hours', '24 hours');
   const subsList = await sql`select e.at, e.val, e.detail, u.name, u.email, coalesce(u.company, b.brand) as brand from site_events e left join users u on u.id=e.user_id left join ai_brands b on b.user_id=e.user_id
     where coalesce(e.site,'optiroas')='kiteo' and e.ev in ('k_subscribed','k_cancelled') and (u.email is null or lower(u.email) <> all(${ext})) order by e.at desc limit 5000`;
+
+  // Who clicked "Subscribe now" (last 24h): the account if signed in, else the visitor's source; and whether that visitor has an account now
+  const clicksList = await sql`select e.at, e.detail, u.email, u.name,
+      (select p.src from page_views p where e.vid is not null and p.vid=e.vid and coalesce(p.src,'')<>'' order by p.at limit 1) as vsrc,
+      (select u2.email from page_views p join users u2 on u2.id=p.user_id where e.vid is not null and p.vid=e.vid order by p.at desc limit 1) as later
+    from site_events e left join users u on u.id=e.user_id
+    where coalesce(e.site,'optiroas')='kiteo' and e.ev='k_checkout' and e.at > now() - interval '24 hours'
+      and (u.email is null or lower(u.email) <> all(${ext})) order by e.at desc limit 60`.catch(() => []);
 
   // People
   const accounts = await sql`select u.id, u.email, u.name, u.company, u.website, u.lang, u.created_at, u.email_verified_at, u.plan, u.utm_source,
@@ -144,6 +152,8 @@ export default async function handler(req, res) {
     ${newWait.length ? h3('New waitlist sign-ups') + `<ul style="padding-left:18px;margin:0">${newWait.map(r => li([`<b>${esc(r.brand || '')}</b>`, `<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>`, r.lang === 'ar' ? 'Arabic' : 'English'])).join('')}</ul>` : ''}
     ${newAcc.length ? h3('New accounts') + `<ul style="padding-left:18px;margin:0">${newAcc.map(a => li([`<b>${esc(a.name || a.email)}</b>`, `<a href="mailto:${esc(a.email)}">${esc(a.email)}</a>`, (a.company || a.tracked) && esc(a.company || a.tracked), a.website && esc(a.website), a.email_verified_at ? 'email confirmed' : 'email not confirmed yet', a.tracked ? 'brand set up' : 'brand not set up yet', a.utm_source && 'from ' + esc(a.utm_source)])).join('')}</ul>` : ''}
     ${e1.subs || e1.cancels ? h3('Subscriptions') + `<ul style="padding-left:18px;margin:0">${subsList.filter(s => Date.now() - new Date(s.at) < 24 * 3600e3).map(s => li([`<b>${s.val != null ? 'Subscribed' : 'Cancelled'}</b>`, s.val != null && aed(s.val), esc(s.name || s.brand || ''), s.email && esc(s.email), s.detail && esc(s.detail)])).join('')}</ul>` : ''}
+    ${clicksList.length ? h3('Who clicked “Subscribe now” (last 24 hours)') + `<ul style="padding-left:18px;margin:0">${clicksList.map(c => { const src = c.detail || c.vsrc || ''; const lead = /^email_/.test(src) ? src.replace(/^email_/, '') : ''; const who = c.email || c.later;
+      return li([uae(c.at).slice(11), who ? `<a href="mailto:${esc(who)}">${esc(who)}</a>${c.email ? '' : ' (created an account after)'}` : 'anonymous visitor', lead ? `email lead: <b>${esc(lead)}</b>` : src ? `source: ${esc(src)}` : 'source unknown']); }).join('')}</ul><p style="margin:6px 0 0;font-size:12px;color:#4a5b8c">Anonymous clicks can only be reached by ads: Meta custom audience “InitiateCheckout, last 7 days”.</p>` : ''}
     ${!newReq.length && !newAcc.length ? '<p style="margin-top:16px">No new registrations in the last 24 hours.</p>' : ''}
     ${outreach.length ? h3('Outreach emails (last 7 days)') + `<table style="border-collapse:collapse;width:100%;font-size:13px"><tr>${['Lead', 'Delivered', 'Opened', 'Clicked', 'Last activity'].map((h, i) => `<th style="text-align:${i ? 'right' : 'left'};padding:4px 8px 4px 0;color:#4a5b8c;border-bottom:1px solid #dce4ff;font-weight:600">${h}</th>`).join('')}</tr>${outreach.map(o => `<tr><td style="padding:4px 8px 4px 0;border-bottom:1px solid #f1f4ff"><b>${esc(o.lead)}</b><br><span style="color:#4a5b8c">${esc(o.to_addr || '')}${o.links ? ' · clicked ' + esc(o.links) : ''}</span></td><td style="text-align:right;padding:4px 8px 4px 0;border-bottom:1px solid #f1f4ff">${o.failed ? '<span style="color:#d43a2f">Bounced</span>' : o.delivered ? 'Yes' : '–'}</td><td style="text-align:right;padding:4px 8px 4px 0;border-bottom:1px solid #f1f4ff">${o.opens || '–'}</td><td style="text-align:right;padding:4px 8px 4px 0;border-bottom:1px solid #f1f4ff">${o.clicks ? '<b>' + o.clicks + '</b>' : '–'}</td><td style="text-align:right;padding:4px 0;border-bottom:1px solid #f1f4ff">${esc(uae(o.last_at))}</td></tr>`).join('')}</table><p style="color:#4a5b8c;font-size:12px;margin:6px 0 0">Opens are approximate (iPhone Mail opens every email automatically); clicks are reliable. Site visits from these emails appear below as source "email_&lt;lead&gt;".</p>` : ''}
     ${h3('Traffic by page')}${table(['Page', 'Views', 'Visitors', 'Avg time'], pages.map(p => [PAGE[p.page] || p.page, p.views, p.visitors, mins(p.secs / Math.max(1, p.visitors))]))}

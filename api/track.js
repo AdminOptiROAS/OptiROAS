@@ -25,6 +25,6 @@ export default async function handler(req, res) {
   if (!EVENTS.has(ev)) return json(res, 400, { error: 'Unknown event' });
   await ensureSchema();
   const user = await currentUser(req).catch(() => null);
-  await sql`insert into site_events(user_id, ev, site) values(${user ? user.id : null}, ${ev}, ${siteOf(req)})`;
+  await sql`insert into site_events(user_id, ev, site, vid, detail) values(${user ? user.id : null}, ${ev}, ${siteOf(req)}, ${clean(b.v, 40)}, ${clean(b.src, 60)})`;
   return json(res, 200, { ok: true });
 }

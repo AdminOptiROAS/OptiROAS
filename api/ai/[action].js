@@ -87,6 +87,35 @@ export default async function handler(req, res) {
     return json(res, 200, { ok: true, started, done, mailed, monthly });
   }
 
+  // Pricing page "Not ready yet? Email me the 20% code": saves the email as a lead and sends the KITEO20 code with the sign-up link.
+  if (action === 'offer' && req.method === 'POST') {
+    const b = body(req), ar = b.lang === 'ar';
+    if (String(b.website2 || '')) return json(res, 200, { ok: true }); // honeypot
+    const email = String(b.email || '').trim().toLowerCase();
+    if (!emailOk(email)) return json(res, 400, { error: ar ? 'أدخل بريدًا إلكترونيًا صحيحًا.' : 'Enter a valid email address.' });
+    await sql`create table if not exists ai_requests(id bigserial primary key, email text not null, name text, phone text, brand text, website text, country text, lang text, user_id uuid, created_at timestamptz not null default now())`;
+    await sql`alter table ai_requests add column if not exists service text`;
+    const seen = (await sql`select count(*)::int as n from ai_requests where email=${email} and service='offer' and created_at > now() - interval '1 day'`)[0].n;
+    if (seen) return json(res, 200, { ok: true, again: true });
+    const busy = (await sql`select count(*)::int as n from ai_requests where service='offer' and created_at > now() - interval '10 minutes'`)[0].n;
+    if (busy > 30) return json(res, 429, { error: ar ? 'طلبات كثيرة الآن. حاول بعد قليل.' : 'Too many requests right now. Please try again shortly.' });
+    const me = await currentUser(req).catch(() => null);
+    await sql`insert into ai_requests(email, lang, user_id, service) values(${email}, ${ar ? 'ar' : 'en'}, ${me ? me.id : null}, 'offer')`;
+    if (mailOn()) {
+      const bf = Date.now() < Date.parse('2026-12-11T00:00:00+04:00');
+      const link = `${KITEO_SITE()}/?lang=${ar ? 'ar' : 'en'}&utm_source=offer_email&utm_medium=email&utm_campaign=kiteo20#kpricing`;
+      await sendMail({ to: email, brand: 'kiteo', subject: ar ? 'كودك للخصم 20% على Kiteo: KITEO20' : 'Your 20% off code for Kiteo: KITEO20', ...layout({ lang: ar ? 'ar' : 'en',
+        title: ar ? 'خصم إضافي 20% على أول دفعة' : 'An extra 20% off your first payment',
+        intro: ar ? `استخدم الكود KITEO20 عند الدفع لتحصل على خصم إضافي 20% على أول دفعة${bf ? '، فوق عرض الجمعة البيضاء (475 درهمًا شهريًا بدلًا من 709) الذي ينتهي في 10 ديسمبر' : ''}.`
+                  : `Use code KITEO20 at checkout for an extra 20% off your first payment${bf ? ', on top of our White Friday price (AED 475/month instead of AED 709), which ends on 10 December' : ''}.`,
+        paras: ar ? ['مع Kiteo تعرف كل أسبوع هل يرشّحك ChatGPT وGemini وPerplexity وClaude، ومن يرشّحون بدلًا منك، وماذا تصحّح أولًا.', 'أنشئ حسابك، اختر الباقة، وأدخل الكود في صفحة الدفع.']
+                  : ['Kiteo shows you every week whether ChatGPT, Gemini, Perplexity and Claude recommend your business, who they recommend instead, and what to fix first.', 'Create your account, choose your plan, and enter the code on the payment page.'],
+        button: ar ? 'اشترك بالكود KITEO20' : 'Subscribe with KITEO20', link, brand: 'kiteo',
+        outro: ar ? 'لديك سؤال؟ ردّ على هذا البريد أو راسلنا على واتساب: ‎+971 52 845 2913' : 'Questions? Reply to this email or WhatsApp us on +971 52 845 2913.' }) }).catch(() => {});
+    }
+    return json(res, 200, { ok: true });
+  }
+
   // Free public "Can AI read your website?" check (homepage lead magnet). Open to anyone; needs an email; saved as a lead.
   if (action === 'sitecheck' && req.method === 'POST') {
     const b = body(req), ar = b.lang === 'ar';
