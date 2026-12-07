@@ -991,6 +991,7 @@ nav.top .links .aionly{display:none}body.aiok nav.top .links .aionly{display:inl
 .hubbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.aivhub .aivsvc{margin-top:12px}
 .aivupd{padding:16px 20px;margin-bottom:14px}.aivupd .mhead2{display:flex;justify-content:space-between;align-items:center}.aivupd ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}.aivupd li{display:grid;gap:3px;padding-bottom:10px;border-bottom:1px solid var(--line)}.aivupd li:last-child{border-bottom:0;padding-bottom:0}
 .kpoffer{margin-top:16px;padding-top:14px;border-top:1px dashed rgba(10,31,92,.2)}.kpo-t{margin:0 0 8px;font-size:14px;font-weight:600}.kpo-r{display:flex;gap:8px;flex-wrap:wrap}.kpo-r input{flex:1 1 180px;min-width:0;border:1px solid rgba(10,31,92,.25);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;background:#fff;color:#0a1f5c}.kpo-r .btn{white-space:nowrap;color:#0a1f5c;border:1.5px solid #0a1f5c;background:transparent}.kpo-r .btn:hover{background:#0a1f5c;color:#ffc83d}.kpo-m{margin:8px 0 0;font-size:13px}
+html[data-brand=kiteo] #navDash.kout{display:none!important}
 .aivtrends{padding:18px 20px;margin-bottom:14px}.aivtrends .mhead2{display:flex;justify-content:space-between;align-items:center}
 .aivchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0 6px}.aivchip{border:1px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}.aivchip.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .aivtrg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:10px}.aivtrg h4{margin:0 0 4px;font-size:14px}.aivtv{display:flex;gap:8px;align-items:baseline;margin-bottom:4px}.aivtv b{font-size:22px}
@@ -1212,7 +1213,7 @@ html[data-brand=kiteo] .page[data-page=khow] .steps3{padding-top:72px}
   <a class="logo" href="#top" aria-label="OptiROAS home">
     <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="11" cy="11" r="8.5" fill="none" stroke="var(--ink)" stroke-width="2.6"/><path d="M17.3 17.3 23.5 23.5" stroke="var(--ink)" stroke-width="2.8" stroke-linecap="round"/><path d="M6.5 13.5 9.5 10.5 11.8 12.5 15.5 8" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <span>Opti<b>ROAS</b></span></a>
-  <div class="links"><a href="#ads" data-nav="ads" class="pubonly oonly">Ad performance</a><a href="#my-reports" data-nav="workspace" class="wsonly oonly">My reports</a><a href="#live" data-nav="live" class="wsonly oonly">My live dashboard</a><a href="#audit-report" data-nav="audit" id="navAudit" class="oonly" hidden>My audit</a><a href="#pricing" data-nav="pricing" class="oonly">Pricing</a><a href="#kfeatures" data-nav="kfeatures" class="konly">What you get</a><a href="#khow" data-nav="khow" class="konly">How it works</a><a href="#ksoon" data-nav="ksoon" class="konly kdesk">Coming soon</a><a href="#kpricing" data-nav="kpricing" class="konly">Pricing</a><a href="#ai-visibility" data-nav="ai" class="konly">My dashboard</a></div>
+  <div class="links"><a href="#ads" data-nav="ads" class="pubonly oonly">Ad performance</a><a href="#my-reports" data-nav="workspace" class="wsonly oonly">My reports</a><a href="#live" data-nav="live" class="wsonly oonly">My live dashboard</a><a href="#audit-report" data-nav="audit" id="navAudit" class="oonly" hidden>My audit</a><a href="#pricing" data-nav="pricing" class="oonly">Pricing</a><a href="#kfeatures" data-nav="kfeatures" class="konly">What you get</a><a href="#khow" data-nav="khow" class="konly">How it works</a><a href="#ksoon" data-nav="ksoon" class="konly kdesk">Coming soon</a><a href="#kpricing" data-nav="kpricing" class="konly">Pricing</a><a href="#ai-visibility" data-nav="ai" class="konly kout" id="navDash">My dashboard</a></div>
   <div class="navr">
     <button class="btn ghost sm notr langtog" id="navLang" type="button" lang="ar">العربية</button>
     <button class="btn ghost sm" id="signInBtn" type="button">Sign in</button>
@@ -5220,6 +5221,9 @@ function openGuide(k){const id='g-'+(k==='orders'?'salla':k);go('platforms');con
 function go(pg,anchor){
   if(!window.KITEO&&(pg==='ai'||pg==='ai-visibility'||['khome','kfeatures','khow','ksoon','kbook','kpricing','kprivacy','kterms','kdeletion'].includes(pg)))pg='home';
   if(window.KITEO){if(pg==='workspace')pg=ST.me&&ST.me.user?'ai':'khome';if(pg==='pricing')pg='kpricing';if(pg==='privacy')pg='kprivacy';if(pg==='terms')pg='kterms';if(pg==='data-deletion')pg='kdeletion';if(pg==='home'||['audit','start','live','how','platforms','delivered','pillars','calculator','faq'].includes(pg))pg='khome'}
+  // Kiteo dashboard is for signed-in customers: load the session first if needed, else sign in and come back (the sign-in handler opens 'ai' after success).
+  if(window.KITEO&&pg==='ai'&&!(ST.me&&ST.me.user)){if(API_OK&&!ST.me){(async()=>{await loadMe();go('ai',anchor)})();return}
+    ST.acctMode='signin';openAcct({ok:true,t:TR('Sign in to open your dashboard.','سجّل الدخول لفتح لوحتك.')});return}
   if(pg==='audit'&&!ST.files.length)pg='home';
   if(pg==='home'&&wsUser())pg='workspace';
   ST.page=pg;$('authView').hidden=true;$('acctView').hidden=true;
@@ -5230,8 +5234,8 @@ function go(pg,anchor){
   document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===pg||(a.dataset.nav==='how'&&['delivered','pillars','calculator'].includes(pg)))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   $('navAudit').hidden=!ST.files.length;
   try{history.replaceState(null,'',PRETTY?(LEGAL.includes(pg)?'/'+pg:'/'+(pg==='home'?location.search:'#'+(pg==='audit'?'audit-report':pg))):(pg==='home'?location.pathname+location.search:'#'+(pg==='audit'?'audit-report':pg)))}catch(e){}
-  document.title=({ai:'AI visibility',privacy:'Privacy policy',terms:'Terms of use','data-deletion':'Data deletion',pricing:'Pricing',faq:'FAQ',how:'How it works',platforms:'Platforms',delivered:'Delivered ROAS',pillars:'12-pillar audit',calculator:'Spend calculator',start:'Run an audit',audit:'Your audit',welcome:'Welcome'}[pg]||'')?(({privacy:'Privacy policy',terms:'Terms of use','data-deletion':'Data deletion',pricing:'Pricing',faq:'FAQ',how:'How it works',platforms:'Platforms',delivered:'Delivered ROAS',pillars:'12-pillar audit',calculator:'Spend calculator',start:'Run an audit',audit:'Your audit',welcome:'Welcome'})[pg]+' · OptiROAS'):"OptiROAS: find the ad spend that isn't paying you back";if(typeof i18Doc==='function')i18Doc();
-  if(window.KITEO)document.title=pg==='khome'?'Kiteo: make AI recommend your brand':({kfeatures:'What you get · Kiteo',khow:'How it works · Kiteo',ksoon:'Coming soon · Kiteo',kpricing:'Pricing · Kiteo',kprivacy:'Privacy policy · Kiteo',kterms:'Terms of use · Kiteo',kdeletion:'Data deletion · Kiteo',kbook:'Book a free AI check · Kiteo'})[pg]||document.title.replace(/OptiROAS: find the ad spend that isn't paying you back/,'Kiteo').replace(/ · OptiROAS$/,' · Kiteo');
+  document.title=({ai:'AI visibility',privacy:'Privacy policy',terms:'Terms of use','data-deletion':'Data deletion',pricing:'Pricing',faq:'FAQ',how:'How it works',platforms:'Platforms',delivered:'Delivered ROAS',pillars:'12-pillar audit',calculator:'Spend calculator',start:'Run an audit',audit:'Your audit',welcome:'Welcome'}[pg]||'')?(({ai:'AI visibility',privacy:'Privacy policy',terms:'Terms of use','data-deletion':'Data deletion',pricing:'Pricing',faq:'FAQ',how:'How it works',platforms:'Platforms',delivered:'Delivered ROAS',pillars:'12-pillar audit',calculator:'Spend calculator',start:'Run an audit',audit:'Your audit',welcome:'Welcome'})[pg]+' · OptiROAS'):"OptiROAS: find the ad spend that isn't paying you back";if(typeof i18Doc==='function')i18Doc();
+  if(window.KITEO)document.title=pg==='khome'?'Kiteo: make AI recommend your brand':({kfeatures:'What you get · Kiteo',khow:'How it works · Kiteo',ksoon:'Coming soon · Kiteo',kpricing:'Pricing · Kiteo',kprivacy:'Privacy policy · Kiteo',kterms:'Terms of use · Kiteo',kdeletion:'Data deletion · Kiteo',kbook:'Book a free AI check · Kiteo',ai:'My dashboard · Kiteo'})[pg]||document.title.replace(/OptiROAS: find the ad spend that isn't paying you back/,'Kiteo').replace(/ · OptiROAS$/,' · Kiteo');
   if(anchor&&$(anchor))$(anchor).scrollIntoView({block:'center'});else window.scrollTo(0,0);
   if(pg==='audit')afterRender();
   if(pg==='start')renderWizard();
@@ -5255,6 +5259,7 @@ try{if(new URLSearchParams(location.search).get('example')==='1')setTimeout(()=>
 function showView(v,anchor){
   document.querySelectorAll('.page').forEach(p=>p.hidden=v!=='site'||p.dataset.page!==ST.page);
   $('authView').hidden=v!=='auth';$('acctView').hidden=v!=='acct';
+  if(window.KITEO&&v==='acct'){const u=ST.me&&ST.me.user;document.title=u?'Your account · Kiteo':ST.acctMode==='signup'?'Create your account · Kiteo':'Sign in · Kiteo';if(typeof i18Doc==='function')i18Doc()}
   pvGo(v==='auth'?'signin':v==='acct'?'account':ST.page);
   if(anchor&&$(anchor))$(anchor).scrollIntoView();else window.scrollTo(0,0);
 }
@@ -5483,7 +5488,7 @@ function i18Restore(){
     if(x._enAttr){for(const [a,v] of Object.entries(x._enAttr))x.setAttribute(a,v);x._enAttr=null}}
   I18_DONE.clear()}finally{I18_BUSY=false}
 }
-const I18_TITLES={'OptiROAS':'OptiROAS','Privacy policy · OptiROAS':'سياسة الخصوصية · OptiROAS','Terms of use · OptiROAS':'شروط الاستخدام · OptiROAS','Data deletion · OptiROAS':'حذف البيانات · OptiROAS'};
+const I18_TITLES={'OptiROAS':'OptiROAS','My dashboard · Kiteo':'لوحتي · Kiteo','Sign in · Kiteo':'تسجيل الدخول · Kiteo','Create your account · Kiteo':'أنشئ حسابك · Kiteo','Your account · Kiteo':'حسابك · Kiteo','Privacy policy · OptiROAS':'سياسة الخصوصية · OptiROAS','Terms of use · OptiROAS':'شروط الاستخدام · OptiROAS','Data deletion · OptiROAS':'حذف البيانات · OptiROAS'};
 function i18Doc(){
   const ar=ST.lang==='ar',h=document.documentElement;h.lang=ar?'ar':'en';h.dir=ar?'rtl':'ltr';
   if(ar&&I18_TITLES[document.title])document.title=I18_TITLES[document.title];
@@ -5516,6 +5521,7 @@ function syncAcctBtn(){try{$('dzMeta').hidden=!canConn()}catch(e){}
   {const c=document.querySelector('nav.top .navcta');if(c){if(window.KITEO){c.textContent=TR('Book a free check','احجز فحصًا مجانيًا');c.setAttribute('href','#book')}else c.textContent=wsUser()?TR('New audit','تدقيق جديد'):TR('Start free','ابدأ مجانًا')}}
   $('avatarTxt').innerHTML=u?esc(initials(u.name||u.email)):PERSON_SVG;
   $('acctBtn').classList.toggle('in',!!u);$('signInBtn').hidden=!!u;
+  {const d=$('navDash');if(d)d.classList.toggle('kout',!(window.KITEO&&u))}
   {const us=ST.me&&ST.me.usage;$('footPortal').hidden=!(STRIPE.portal&&u&&us&&us.plan&&us.plan!=='free')}
   $('acctBtn').setAttribute('aria-label',u?TR('Account and settings','الحساب والإعدادات'):TR('Language and currency','اللغة والعملة'));
   $('signInBtn').textContent=u?TR('Sign out','تسجيل الخروج'):TR('Sign in','تسجيل الدخول');
@@ -5554,7 +5560,7 @@ function renderAuth(el,note){renderAuth0(el,note);if(window.KITEO){const md=ST.a
 function renderAuth0(el,note){
   const md=ST.acctMode||'signup',back=`<button class="linkbtn" type="button" data-am="signin">${TR('Back to sign in','العودة إلى تسجيل الدخول')}</button>`;
   const head=(t,sub)=>`<div><span class="kicker"><i></i>${TR('Your account','حسابك')}</span><h2 style="margin-top:10px">${t}</h2>${sub?`<p class="muted small" style="margin-top:6px">${sub}</p>`:''}</div>`;
-  const wire=()=>el.querySelectorAll('[data-am]').forEach(b=>b.onclick=()=>{ST.acctMode=b.dataset.am;renderAcct()});
+  const wire=()=>el.querySelectorAll('[data-am]').forEach(b=>b.onclick=()=>{ST.acctMode=b.dataset.am;renderAcct();if(window.KITEO&&!(ST.me&&ST.me.user)){document.title=ST.acctMode==='signup'?'Create your account · Kiteo':'Sign in · Kiteo';if(typeof i18Doc==='function')i18Doc()}});
   const errf=(m)=>{$('acErr').textContent=m;$('acErr').hidden=false;$('acGo').disabled=false};
   if(md==='forgot'){
     el.innerHTML=head(TR('Reset your password','إعادة تعيين كلمة المرور'),TR('Enter the email you signed up with. If it has an OptiROAS account, we’ll email you a link to choose a new password. The link works once, for 1 hour.','أدخل البريد الذي سجّلت به. إذا كان له حساب في OptiROAS، سنرسل إليه رابطًا لاختيار كلمة مرور جديدة. يعمل الرابط مرة واحدة ولمدة ساعة.'))+note+
