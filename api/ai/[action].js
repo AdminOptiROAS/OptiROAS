@@ -4,7 +4,7 @@ import { ensureAi, aiAllowed, aiTeam as team, enqueue, work, summary, factKey, e
 import { demand } from '../_lib/ai-demand.js';
 import { parseGa4 } from '../_lib/ai-visits.js';
 import { pullGa4, gaEmail, cleanProperty } from '../_lib/ga4.js';
-import { runSiteCheck, siteState } from '../_lib/ai-site.js';
+import { runSiteCheck, siteState, siteCheck } from '../_lib/ai-site.js';
 import { notifyFirstStart, alertsFor, listAlerts, googleReviews, refreshReviews, reviewsState, placementsState, addPlacement, emailAlerts, emailMonthly } from '../_lib/ai-extra.js';
 
 // Pull the last 28 days from the linked GA4 property and store it like an upload. Errors are kept on the brand.
@@ -85,6 +85,39 @@ export default async function handler(req, res) {
       try { if (await emailMonthly(b.user_id)) monthly++; } catch (e) { console.error('ai monthly', e.message); }
     }
     return json(res, 200, { ok: true, started, done, mailed, monthly });
+  }
+
+  // Free public "Can AI read your website?" check (homepage lead magnet). Open to anyone; needs an email; saved as a lead.
+  if (action === 'sitecheck' && req.method === 'POST') {
+    const b = body(req), ar = b.lang === 'ar';
+    if (String(b.website2 || '')) return json(res, 200, { ok: true }); // honeypot
+    const email = String(b.email || '').trim().toLowerCase();
+    const website = clean(b.website, 120).replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/[/?#].*$/, '').toLowerCase();
+    const country = COUNTRIES[b.country] ? b.country : 'SA';
+    if (!emailOk(email)) return json(res, 400, { error: ar ? 'أدخل بريدًا إلكترونيًا صحيحًا.' : 'Enter a valid email address.' });
+    if (!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(website)) return json(res, 400, { error: ar ? 'أدخل عنوان موقع صحيحًا، مثل example.com' : 'Enter a valid website, like example.com' });
+    await sql`create table if not exists ai_free_site(id bigserial primary key, email text not null, website text not null, country text, lang text, score int, result jsonb, created_at timestamptz not null default now())`;
+    // Same site checked in the last hour: reuse it. Limits: 5 checks per email per day, 40 overall per 10 minutes.
+    const cached = (await sql`select result from ai_free_site where website=${website} and result is not null and created_at > now() - interval '1 hour' order by id desc limit 1`)[0];
+    const lim = (await sql`select count(*) filter (where created_at > now() - interval '10 minutes')::int as n, count(*) filter (where email=${email} and created_at > now() - interval '1 day')::int as me from ai_free_site`)[0];
+    if (!cached && lim.me >= 5) return json(res, 429, { error: ar ? 'وصلت إلى الحد اليومي للفحوص المجانية. سجّل في Kiteo لفحوص غير محدودة.' : 'You’ve reached today’s free checks. Sign up to Kiteo for unlimited checks.' });
+    if (!cached && lim.n >= 40) return json(res, 429, { error: ar ? 'طلبات كثيرة الآن. حاول بعد قليل.' : 'Too many checks right now. Please try again shortly.' });
+    const r = cached ? cached.result : await siteCheck(website, { country });
+    if (r.error) return json(res, 400, { error: ar ? 'تعذّر فحص هذا الموقع.' : 'We couldn’t check this website.' });
+    const first = !(await sql`select 1 from ai_free_site where email=${email} limit 1`).length;
+    await sql`insert into ai_free_site(email, website, country, lang, score, result) values(${email}, ${website}, ${country}, ${ar ? 'ar' : 'en'}, ${r.score}, ${JSON.stringify(r)})`;
+    if (first) {
+      await sql`create table if not exists ai_requests(id bigserial primary key, email text not null, name text, phone text, brand text, website text, country text, lang text, user_id uuid, created_at timestamptz not null default now())`;
+      await sql`alter table ai_requests add column if not exists service text`;
+      await sql`insert into ai_requests(email, brand, website, country, lang, service) values(${email}, ${website}, ${website}, ${country}, ${ar ? 'ar' : 'en'}, 'sitecheck')`.catch(() => {});
+      if (mailOn()) {
+        const tm = (process.env.KITEO_TEAM_EMAILS || KITEO_SUPPORT()).split(',').map(x => x.trim()).filter(Boolean);
+        const bad = r.checks.filter(c => c.status !== 'pass').slice(0, 6).map(c => `- ${c.probEn || c.en} (${c.status})`);
+        for (const t of tm) await sendMail({ to: t, brand: 'kiteo', subject: `Free website check: ${website} scored ${r.score}/100`, text: [`Email: ${email}`, `Website: ${website}`, `Country: ${(COUNTRIES[country] || {}).en}`, `Language: ${ar ? 'Arabic' : 'English'}`, `Score: ${r.score}/100`, '', 'Top problems:', ...bad].join('\n'), html: `<p>Email: ${email}<br>Website: ${website}<br>Country: ${(COUNTRIES[country] || {}).en}<br>Language: ${ar ? 'Arabic' : 'English'}<br><b>Score: ${r.score}/100</b></p><p>Top problems:<br>${bad.join('<br>')}</p>` }).catch(() => {});
+      }
+    }
+    const pick = c => ({ id: c.id, group: c.group, status: c.status, impact: c.impact, en: c.probEn || c.en, ar: c.probAr || c.ar, fixEn: c.fixEn, fixAr: c.fixAr, detail: ar ? (c.detailAr || c.detail) : c.detail });
+    return json(res, 200, { host: r.host, score: r.score, checks: r.checks.map(pick), blocked: r.blocked || [] });
   }
 
   // "Book a free AI visibility check": open to anyone, emails the team and confirms to the visitor

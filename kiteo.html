@@ -1323,6 +1323,7 @@ html[data-brand=kiteo] .page[data-page=khow] .steps3{padding-top:72px}
     <p class="lede">Shoppers now ask AI what to buy. Kiteo shows you whether ChatGPT, Gemini, Perplexity and Claude recommend you, and what to do about it.</p>
     <div class="cta-row"><a class="btn lg kbtn-y" id="kHeroMain" href="#book">Book a free AI check</a><a class="btn lg kbtn-line" id="kHeroAlt" href="#k-how-it-works">See how it works</a></div>
     <p class="knext" id="kHeroNext" hidden></p>
+    <p class="ksclink notr"><a href="#site-check" data-ksc>Free tool: can AI read your website? <span aria-hidden="true">→</span></a></p>
   </div>
   <div aria-label="Example Kiteo report">
     <div class="kchat">
@@ -6672,6 +6673,60 @@ const msg=()=>{const ar=(typeof LANG!=='undefined'&&LANG==='ar')||document.docum
 return ar?'مرحباً Kiteo، أرغب في معرفة ما يقوله الذكاء الاصطناعي عن نشاطي التجاري.':'Hi Kiteo, I\'d like to know what AI says about my business.'};
 const set=()=>{a.href='https://wa.me/971528452913?text='+encodeURIComponent(msg());const ar=a.href.includes('%D9');a.querySelector('span').textContent=ar?'واتساب':'WhatsApp'};
 set();a.addEventListener('pointerdown',set);a.addEventListener('focus',set);})();</script>
+<!-- Kiteo: free "Can AI read your website?" check (public lead magnet, uses /api/ai/sitecheck). Opens from the hero link or #site-check. -->
+<style>.ksclink{margin:14px 0 0;font-size:15px}.ksclink a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.kscw{position:fixed;inset:0;z-index:81;background:rgba(10,31,92,.5);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px}.kscw[hidden]{display:none}
+.kscp{background:#fff;color:#0a1f5c;width:min(560px,100%);border-radius:18px;padding:24px 24px 28px;box-shadow:0 20px 60px rgba(0,0,0,.3);font-family:system-ui,sans-serif;position:relative}
+.kscp[dir=rtl]{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif}.kscp h2{margin:0 36px 6px 0;font:800 22px/1.25 system-ui,sans-serif}.kscp[dir=rtl] h2{margin:0 0 6px 36px}
+.kscp .x{position:absolute;top:14px;inset-inline-end:14px;border:0;background:#eef2ff;color:#0a1f5c;width:34px;height:34px;border-radius:50%;font-size:20px;cursor:pointer}
+.kscp p.s{margin:0 0 16px;color:#4a5b8c;font-size:14.5px;line-height:1.55}.kscp label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
+.kscp input,.kscp select{width:100%;box-sizing:border-box;border:1px solid #cdd6f2;border-radius:10px;padding:11px 12px;font:15px system-ui,sans-serif;color:#0a1f5c;background:#fff}
+.kscp .go{width:100%;margin-top:16px;border:0;border-radius:12px;background:#1e4fd8;color:#fff;font:700 16px system-ui,sans-serif;padding:13px;cursor:pointer}.kscp .go[disabled]{opacity:.6;cursor:wait}
+.kscp .err{color:#d43a2f;font-size:14px;margin:10px 0 0}.kscp .fine{font-size:12px;color:#6b7aa3;margin:10px 0 0}
+.kscs{display:flex;align-items:center;gap:16px;margin:6px 0 14px}.kscs .ring{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font:800 26px system-ui;flex:none}
+.kscl{list-style:none;margin:0;padding:0;display:grid;gap:8px}.kscl li{display:block;background:#fff;border:1px solid #e1e7f7;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45}
+.kscl li>b{display:block;border:0;padding:0;margin:0}.kscl .kscfx{color:#24325f;font-size:13.5px;margin-top:4px}.kscl .ksclk{filter:blur(4px);user-select:none;color:#24325f;background:none}.kscl .ksctg{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;margin-inline-end:6px}
+.kscl .kscfail .ksctg{background:#fde3e1;color:#b3261e}.kscl .kscwarn .ksctg{background:#fff1cc;color:#8a5a00}
+.ksco{margin-top:16px;background:#fff4d1;border:2px solid #ffc83d;border-radius:14px;padding:14px 16px;font-size:14.5px;line-height:1.55}.ksco a{display:inline-block;margin:10px 8px 0 0;padding:10px 14px;border-radius:10px;font-weight:700;text-decoration:none}
+.ksco .a1{background:#1e4fd8;color:#fff}.ksco .a2{background:#0a1f5c;color:#ffc83d}</style>
+<div class="kscw" id="kscw" hidden><div class="kscp notr" id="kscp" role="dialog" aria-modal="true" aria-labelledby="kscT"></div></div>
+<script>(function(){const w=document.getElementById('kscw'),p=document.getElementById('kscp');if(!w||!window.KITEO)return;
+const ar=()=>(typeof LANG!=='undefined'&&LANG==='ar')||document.documentElement.lang==='ar';
+const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const T=(e,a)=>ar()?a:e;const tr=ev=>{try{typeof track==='function'&&track(ev)}catch(e){}};
+const C=[['SA','Saudi Arabia','السعودية'],['AE','United Arab Emirates','الإمارات'],['KW','Kuwait','الكويت'],['QA','Qatar','قطر'],['BH','Bahrain','البحرين'],['OM','Oman','عُمان'],['EG','Egypt','مصر']];
+let last={};
+function form(err){const a=ar();p.dir=a?'rtl':'ltr';p.lang=a?'ar':'en';
+ p.innerHTML=`<button class="x" type="button" aria-label="${T('Close','إغلاق')}">×</button><h2 id="kscT">${T('Can AI read your website?','هل يستطيع الذكاء الاصطناعي قراءة موقعك؟')}</h2>
+ <p class="s">${T('A free 20-point check of what ChatGPT, Gemini, Perplexity and Claude need to find, read and recommend your site: AI crawler access, structured data, llms.txt, Arabic content and more. Takes about 30 seconds.','فحص مجاني من 20 نقطة لما يحتاجه ChatGPT وGemini وPerplexity وClaude للعثور على موقعك وقراءته والتوصية به: وصول زواحف الذكاء الاصطناعي، البيانات المنظّمة، ملف llms.txt، المحتوى العربي وغيرها. يستغرق نحو 30 ثانية.')}</p>
+ <form id="kscF"><label for="kscU">${T('Your website','موقعك الإلكتروني')}</label><input id="kscU" name="website" inputmode="url" autocomplete="url" placeholder="example.com" dir="ltr" required value="${esc(last.website||'')}">
+ <label for="kscE">${T('Your email (we’ll send you tips to fix it)','بريدك الإلكتروني (سنرسل لك نصائح الإصلاح)')}</label><input id="kscE" name="email" type="email" autocomplete="email" dir="ltr" required value="${esc(last.email||'')}">
+ <label for="kscC">${T('Main market','السوق الرئيسي')}</label><select id="kscC" name="country">${C.map(c=>`<option value="${c[0]}"${(last.country||'SA')===c[0]?' selected':''}>${a?c[2]:c[1]}</option>`).join('')}</select>
+ <input name="website2" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+ <button class="go" type="submit">${T('Check my website','افحص موقعي')}</button>${err?`<p class="err" role="alert">${esc(err)}</p>`:''}
+ <p class="fine">${T('Free, no card needed. By checking, you agree that Kiteo may email you about your results.','مجاني ولا يتطلب بطاقة. بإجراء الفحص، توافق على أن تراسلك Kiteo بخصوص نتائجك.')}</p></form>`;
+ p.querySelector('.x').onclick=close;p.querySelector('#kscF').onsubmit=run}
+async function run(e){e.preventDefault();const f=e.target,b=f.querySelector('.go');last={website:f.website.value.trim(),email:f.email.value.trim(),country:f.country.value};
+ b.disabled=true;b.textContent=T('Checking your website… about 30 seconds','نفحص موقعك… نحو 30 ثانية');tr('sitecheck_submit');
+ try{const r=await fetch('/api/ai/sitecheck',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...last,website2:f.website2.value,lang:ar()?'ar':'en'})});const j=await r.json().catch(()=>({}));
+  if(!r.ok||j.error)return form(j.error||T('Something went wrong. Please try again.','حدث خطأ. حاول مرة أخرى.'));show(j);tr('sitecheck_result')}catch(x){form(T('Something went wrong. Please try again.','حدث خطأ. حاول مرة أخرى.'))}}
+function show(j){const a=ar(),bad=j.checks.filter(c=>c.status!=='pass'),ok=j.checks.length-bad.length,col=j.score>=75?'#1a7f4b':j.score>=50?'#b07800':'#d43a2f',FREE=3;
+ p.innerHTML=`<button class="x" type="button" aria-label="${T('Close','إغلاق')}">×</button><h2 id="kscT">${T('Your AI-readiness score','نتيجة جاهزية موقعك للذكاء الاصطناعي')}</h2>
+ <div class="kscs"><div class="ring" style="border:7px solid ${col};color:${col}">${j.score}</div><div><b dir="ltr">${esc(j.host)}</b><div style="font-size:14px;color:#4a5b8c;margin-top:4px">${T(`${ok} of ${j.checks.length} checks passed · ${bad.length} to fix`,`${ok} من ${j.checks.length} فحصًا ناجح · ${bad.length} بحاجة إلى إصلاح`)}</div></div></div>
+ ${j.blocked&&j.blocked.length?`<p class="err" style="margin:0 0 12px"><b>${T('AI crawlers blocked:','زواحف ذكاء اصطناعي محجوبة:')}</b> <span dir="ltr">${esc(j.blocked.join(', '))}</span></p>`:''}
+ <ul class="kscl">${bad.map((c,i)=>`<li class="ksc${c.status}"><b><span class="ksctg">${c.status==='fail'?T('Fix first','أصلح أولًا'):T('Improve','حسّن')}</span>${esc(a?c.ar:c.en)}</b>${i<FREE?`<div class="kscfx">${esc(a?c.fixAr:c.fixEn)}</div>`:`<div class="kscfx ksclk" aria-hidden="true">${T('The step-by-step fix is in your Kiteo dashboard.','خطوات الإصلاح متاحة في لوحة Kiteo.')}</div>`}</li>`).join('')||`<li><b>${T('Great: your site passes every check.','ممتاز: موقعك اجتاز كل الفحوص.')}</b></li>`}</ul>
+ <div class="ksco">${bad.length>FREE?T(`<b>Unlock all ${bad.length} fixes</b>, plus a weekly check of whether ChatGPT, Gemini, Perplexity and Claude actually recommend you.`,`<b>افتح خطوات الإصلاح الـ${bad.length} كلها</b>، مع فحص أسبوعي لمعرفة هل يرشّحك ChatGPT وGemini وPerplexity وClaude فعلًا.`):T('<b>A readable site is step one.</b> Kiteo checks every week whether ChatGPT, Gemini, Perplexity and Claude actually recommend you.','<b>الموقع المقروء هو الخطوة الأولى.</b> تتحقق Kiteo أسبوعيًا هل يرشّحك ChatGPT وGemini وPerplexity وClaude فعلًا.')}
+ <br>${T('Use code <b>KITEO20</b> for an extra 20% off your first payment.','استخدم الكود <b>KITEO20</b> لخصم إضافي 20% على أول دفعة.')}
+ <br><a class="a1" href="/#kpricing" data-kscgo>${T('Sign up with KITEO20','اشترك بالكود KITEO20')}</a><a class="a2" href="https://calendly.com/admin-kiteoai/kiteo-15-minute-ai-visibility-call" target="_blank" rel="noopener">${T('Book a 15-min call','احجز مكالمة 15 دقيقة')}</a></div>
+ <p class="fine"><a href="#" id="kscAgain">${T('Check another website','افحص موقعًا آخر')}</a></p>`;
+ p.querySelector('.x').onclick=close;p.querySelector('#kscAgain').onclick=e=>{e.preventDefault();last.website='';form()};p.querySelector('[data-kscgo]').onclick=()=>{tr('sitecheck_signup');close()}}
+function open(){form();w.hidden=false;document.body.style.overflow='hidden';setTimeout(()=>{const i=p.querySelector('#kscU');i&&i.focus()},50);tr('sitecheck_open')}
+function close(){w.hidden=true;document.body.style.overflow='';if(location.hash==='#site-check')history.replaceState(null,'',location.pathname+location.search)}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-ksc],a[href="#site-check"]');if(t){e.preventDefault();open()}});
+w.addEventListener('click',e=>{if(e.target===w)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!w.hidden)close()});
+const lbl=()=>document.querySelectorAll('[data-ksc]').forEach(x=>{x.firstChild.textContent=T('Free tool: can AI read your website? ','أداة مجانية: هل يستطيع الذكاء الاصطناعي قراءة موقعك؟ ')});lbl();document.addEventListener('click',()=>setTimeout(lbl,60));
+if(location.hash==='#site-check')setTimeout(open,400);
+})();</script>
 <!-- Kiteo: "What's new in AI search" pop-up. Edit media/kiteo-updates.json to add updates (newest first). -->
 <style>.kup{position:fixed;inset-inline-start:18px;bottom:70px;z-index:59;display:flex;align-items:center;gap:8px;background:#0a1f5c;color:#fff;border:0;cursor:pointer;font:600 14px/1 system-ui,sans-serif;padding:11px 15px;border-radius:999px;box-shadow:0 10px 24px -10px rgba(0,0,0,.45)}.kup:hover{background:#1e4fd8}.kup svg{width:18px;height:18px;flex:none}.kup i{position:absolute;top:-3px;inset-inline-end:-3px;width:12px;height:12px;border-radius:50%;background:#d43a2f;border:2px solid #fff}
 .kupw{position:fixed;inset:0;z-index:80;background:rgba(10,31,92,.45);display:flex;justify-content:flex-start}.kupw[hidden]{display:none}
