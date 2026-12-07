@@ -990,6 +990,11 @@ nav.top .links .aionly{display:none}body.aiok nav.top .links .aionly{display:inl
 .hubfix{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--sunk,#f6f8fc)}.hubfix ul{margin:8px 0 0;padding-inline-start:18px;display:grid;gap:8px}
 .hubbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.aivhub .aivsvc{margin-top:12px}
 .aivupd{padding:16px 20px;margin-bottom:14px}.aivupd .mhead2{display:flex;justify-content:space-between;align-items:center}.aivupd ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}.aivupd li{display:grid;gap:3px;padding-bottom:10px;border-bottom:1px solid var(--line)}.aivupd li:last-child{border-bottom:0;padding-bottom:0}
+.aivtrends{padding:18px 20px;margin-bottom:14px}.aivtrends .mhead2{display:flex;justify-content:space-between;align-items:center}
+.aivchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0 6px}.aivchip{border:1px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}.aivchip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.aivtrg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:10px}.aivtrg h4{margin:0 0 4px;font-size:14px}.aivtv{display:flex;gap:8px;align-items:baseline;margin-bottom:4px}.aivtv b{font-size:22px}
+.aivlegs{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px}.aivleg{display:inline-flex;align-items:center;gap:5px;font-size:12px}.aivleg i{width:10px;height:10px;border-radius:3px;display:inline-block}
+@media(max-width:900px){.aivtrg{grid-template-columns:1fr}}
 .aivplan{padding:18px 20px;margin-bottom:14px;border-color:var(--accent)}.planl{list-style:none;counter-reset:pl;margin:12px 0 0;padding:0;display:grid;gap:8px}
 .planl>li{counter-increment:pl;display:flex;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
 .planl>li::before{content:counter(pl);flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 12px var(--mono);background:var(--accent);color:#fff}
@@ -4002,6 +4007,42 @@ async function aivTick(){
   if(AIV.ticking)return;AIV.ticking=true;
   try{while(ST.page==='ai'&&AIV.d&&AIV.d.report&&AIV.d.report.progress){if(!(await aivPost('/api/ai/tick')))break;if(AIV.tab==='recs'||AIV.tab==='says')renderAi()}}finally{AIV.ticking=false}
 }
+// Trends over the weeks: share of voice (you vs competitors), average position, and tone of answers about you. Filter by assistant and language.
+function aivTrendChart(lines,opt){const W=330,H=150,L=34,Rr=8,T=10,Bt=24,n=opt.n;if(n<2)return '';
+  const x=i=>L+i*(W-L-Rr)/(n-1),lo=opt.min,hi=opt.max,y=v=>opt.invert?T+(v-lo)/(hi-lo)*(H-T-Bt):H-Bt-(v-lo)/(hi-lo)*(H-T-Bt);
+  const grid=opt.ticks.map(t=>`<line x1="${L}" x2="${W-Rr}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}" stroke="var(--line)" stroke-width="1"/><text x="${L-6}" y="${(y(t)+4).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--muted)">${opt.fmt(t)}</text>`).join('');
+  const lab=[0,n-1].map(i=>`<text x="${x(i).toFixed(1)}" y="${H-6}" text-anchor="${i?'end':'start'}" font-size="10" fill="var(--muted)">${opt.labels[i]}</text>`).join('');
+  const pl=lines.map(l=>{const pts=l.vals.map((v,i)=>v==null?null:`${x(i).toFixed(1)},${y(Math.max(lo,Math.min(hi,v))).toFixed(1)}`).filter(Boolean);if(!pts.length)return '';
+    return `<polyline points="${pts.join(' ')}" fill="none" stroke="${l.color}" stroke-width="${l.own?3:1.6}" stroke-linejoin="round" stroke-linecap="round"${l.own?'':' stroke-dasharray="4 3"'}/>`+(l.own?pts.map(p=>`<circle cx="${p.split(',')[0]}" cy="${p.split(',')[1]}" r="3" fill="${l.color}"/>`).join(''):'')}).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(opt.aria)}">${grid}${lab}${pl}</svg>`}
+function aivTrends(){const R=AIV.d.report,TD=R.trends;if(!TD||!TD.batches)return '';
+  const f=AIV.tf||(AIV.tf={e:'all',l:'all'}),S=TD.series[`${f.e}|${f.l}`]||TD.series[`${f.e}|all`]||TD.series['all|all'],n=TD.batches.length;
+  const engs=Object.keys(TD.series).map(k=>k.split('|')[0]).filter((e,i,a)=>e!=='all'&&a.indexOf(e)===i);
+  const chip=(k,v,l)=>`<button type="button" class="aivchip${f[k]===v?' on':''}" data-tf="${k}" data-v="${v}" aria-pressed="${f[k]===v}">${l}</button>`;
+  const nm=e=>esc((AIV.d.allEngines.find(x=>x.key===e)||{}).name||e);
+  const labels=TD.batches.map(b=>new Date(b).toLocaleDateString(LANG==='ar'?'ar':'en-GB',{day:'numeric',month:'short'}));
+  const CC=['#E8A33D','#7C8DB5','#4FA3A5','#B5739D','#8A9A5B'];
+  const sov=[{name:R.brand.brand,own:true,color:'var(--accent)',vals:S.map(w=>w.rate)},...TD.comps.map((c,i)=>({name:c,color:CC[i%CC.length],vals:S.map(w=>w.comps[c])}))];
+  const last=S[n-1]||{},prev=S[n-2]||{},d=(a,b)=>a!=null&&b!=null?a-b:null;
+  const dr=d(last.rate,prev.rate),dp=d(last.avgPos,prev.avgPos);
+  const tones=S.map(w=>{const t=w.sent,tot=t.positive+t.neutral+t.negative+t.mixed;return {pos:tot?t.positive/tot:null}}),lt=tones[n-1]||{};
+  const maxPos=Math.max(4,Math.ceil(Math.max(...S.map(w=>w.avgPos||1))));
+  const bars=(()=>{const W=330,H=150,L=34,Rr=8,T=10,Bt=24,bw=Math.min(22,(W-L-Rr)/n-6);
+    const x=i=>L+(i+.5)*(W-L-Rr)/n,yh=v=>v*(H-T-Bt);
+    const grid=[0,.5,1].map(t=>`<line x1="${L}" x2="${W-Rr}" y1="${(H-Bt-yh(t)).toFixed(1)}" y2="${(H-Bt-yh(t)).toFixed(1)}" stroke="var(--line)"/><text x="${L-6}" y="${(H-Bt-yh(t)+4).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--muted)">${Math.round(t*100)}%</text>`).join('');
+    const b=S.map((w,i)=>{const t=w.sent,tot=t.positive+t.neutral+t.negative+t.mixed;if(!tot)return '';let y0=H-Bt;
+      return [['positive','#1A7F4B'],['neutral','#B9C3DD'],['mixed','#E8A33D'],['negative','#C4342A']].map(([k,c])=>{const h=yh((t[k]||0)/tot);y0-=h;return h?`<rect x="${(x(i)-bw/2).toFixed(1)}" y="${y0.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="${c}"/>`:''}).join('')}).join('');
+    const lab=[0,n-1].map(i=>`<text x="${x(i).toFixed(1)}" y="${H-6}" text-anchor="middle" font-size="10" fill="var(--muted)">${labels[i]}</text>`).join('');
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${TR('Tone of answers about you, by week','نبرة الإجابات عنك أسبوعيًا')}">${grid}${b}${lab}</svg>`})();
+  const leg=sov.map(l=>`<span class="aivleg"><i style="background:${l.color}"></i><span class="notr">${esc(l.name)}</span></span>`).join('');
+  const chg=(v,good,txt)=>v==null||Math.abs(v)<1e-9?`<span class="muted small">${TR('no change vs last week','بلا تغيير عن الأسبوع الماضي')}</span>`:`<span class="small ${good?'pos':'neg'}">${txt}</span>`;
+  const body=n<2?`<p class="muted">${TR('Trends appear after your second weekly check. Your first week is the starting line.','تظهر الاتجاهات بعد فحصك الأسبوعي الثاني. أسبوعك الأول هو نقطة البداية.')}</p>`:`<div class="aivtrg">
+    <div><h4>${TR('Share of voice','حصة الظهور')}</h4><div class="aivtv"><b>${last.rate!=null?aPct(last.rate):'–'}</b> ${chg(dr,dr>0,(dr>0?'▲ ':'▼ ')+Math.abs(Math.round((dr||0)*100))+TR(' pts vs last week',' نقطة عن الأسبوع الماضي'))}</div>${aivTrendChart(sov,{n,min:0,max:1,ticks:[0,.5,1],fmt:t=>Math.round(t*100)+'%',labels,aria:TR('Share of voice by week, you and competitors','حصة الظهور أسبوعيًا، أنت والمنافسون')})}<div class="aivlegs">${leg}</div></div>
+    <div><h4>${TR('Your average position','متوسط ترتيبك')}</h4><div class="aivtv"><b>${last.avgPos!=null?last.avgPos.toFixed(1):'–'}</b> ${chg(dp,dp<0,(dp<0?'▲ '+TR('up ','تقدّم '):'▼ '+TR('down ','تراجع '))+Math.abs(dp||0).toFixed(1)+TR(' places',' مركز'))}</div>${aivTrendChart([{own:true,color:'var(--accent)',vals:S.map(w=>w.avgPos)}],{n,min:1,max:maxPos,invert:true,ticks:[1,maxPos],fmt:t=>'#'+t,labels,aria:TR('Average position by week; 1 means named first','متوسط الترتيب أسبوعيًا؛ 1 يعني ذُكرت أولًا')})}<p class="muted small">${TR(`1 = named first. Named first in ${last.first!=null?aPct(last.first):'–'} of answers this week.`,`1 = ذُكرت أولًا. ذُكرت أولًا في ${last.first!=null?aPct(last.first):'–'} من الإجابات هذا الأسبوع.`)}</p></div>
+    <div><h4>${TR('Tone when AI talks about you','النبرة عندما يتحدث الذكاء الاصطناعي عنك')}</h4><div class="aivtv"><b>${lt.pos!=null?aPct(lt.pos):'–'}</b> <span class="muted small">${TR('positive this week','إيجابية هذا الأسبوع')}</span></div>${bars}<div class="aivlegs"><span class="aivleg"><i style="background:#1A7F4B"></i>${TR('Positive','إيجابية')}</span><span class="aivleg"><i style="background:#B9C3DD"></i>${TR('Neutral','محايدة')}</span><span class="aivleg"><i style="background:#E8A33D"></i>${TR('Mixed','مختلطة')}</span><span class="aivleg"><i style="background:#C4342A"></i>${TR('Negative','سلبية')}</span></div></div></div>`;
+  return `<div class="card aivtrends" id="aivTrends"><div class="mhead2"><h3 style="margin:0">${TR('Your trends','اتجاهاتك')}</h3><span class="muted small">${TR(`Last ${n} week${n===1?'':'s'}`,`آخر ${n} أسابيع`)}</span></div>
+    <div class="aivchips"><span class="small muted">${TR('Assistant','المساعد')}</span>${chip('e','all',TR('All','الكل'))}${engs.map(e=>chip('e',e,nm(e))).join('')}<span class="small muted" style="margin-inline-start:10px">${TR('Language','اللغة')}</span>${chip('l','all',TR('All','الكل'))}${chip('l','ar',TR('Arabic','العربية'))}${chip('l','en',TR('English','الإنجليزية'))}</div>${body}</div>`}
+function aivTrendsWire(el){el.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>{AIV.tf[b.dataset.tf]=b.dataset.v;const c=el.querySelector('#aivTrends');if(c){c.outerHTML=aivTrends();aivTrendsWire(el)}})}
 function aivRecs(el){
   const D=AIV.d,R=D.report,B=R.brand,P=R.progress,eng=D.engines;
   const allNames=[B.brand,...(B.aliases||[]),...(B.competitors||[]).flatMap(c=>[c.name,...(c.aliases||[])])];
@@ -4019,6 +4060,7 @@ function aivRecs(el){
       <div class="card"><span class="eyebrow">${TR('Named first','الأول في الترشيح')}</span><b>${aPct(own.first)}</b><span class="muted small">${TR('of answers list you first','من الإجابات تضعك أولًا')}</span></div>
       <div class="card"><span class="eyebrow">${TR('Your site cited','موقعك كمصدر')}</span><b>${B.website?aPct(R.total.cited):'–'}</b><span class="muted small">${B.website?TR('of answers link to '+esc(B.website),'من الإجابات تشير إلى '+esc(B.website)):TR('add your website in Setup','أضف موقعك في الإعداد')}</span></div>
       <div class="card"><span class="eyebrow">${TR('Rank vs competitors','ترتيبك بين المنافسين')}</span><b dir="ltr">${rank} / ${R.total.brands.length}</b><span class="muted small">${TR(`from ${R.total.answers} answers`,`من ${R.total.answers} إجابة`)}</span></div></div>
+    ${aivTrends()}
     <div class="card aivtbl"><h3>${TR('How often each brand is recommended','كم مرة يُوصى بكل علامة')}</h3><div class="tscroll"><table><thead><tr><th>${TR('Brand','العلامة')}</th><th>${TR('All','الكل')}</th>${engs.map(e=>`<th style="color:${AIE[e]}">${esc((D.allEngines.find(x=>x.key===e)||{}).name||e)}</th>`).join('')}${langs.map(l=>`<th>${l==='ar'?TR('Arabic','العربية'):TR('English','الإنجليزية')}</th>`).join('')}<th>${TR('Avg. position','متوسط الترتيب')}</th></tr></thead>
       <tbody>${R.total.brands.map((b,i)=>`<tr class="${b.own?'own':''}"><td class="notr"><b>${esc(b.name)}</b></td><td><b>${aPct(b.rate)}</b></td>${engs.map(e=>`<td>${aPct(R.byEngine[e].brands[i].rate)}</td>`).join('')}${langs.map(l=>`<td>${aPct(R.byLang[l].brands[i].rate)}</td>`).join('')}<td>${b.avgPos?b.avgPos.toFixed(1):'–'}</td></tr>`).join('')}</tbody></table></div>
       <p class="muted small">${TR('Share of answers that name each brand. Position 1 = named first. Answers come from each assistant’s API with web search on and your country set; they are close to, but not identical to, what shoppers see in the apps.','نسبة الإجابات التي تذكر كل علامة. الترتيب 1 = ذُكرت أولًا. الإجابات من واجهة API لكل مساعد مع تفعيل البحث في الويب وتحديد بلدك؛ وهي قريبة مما يراه المتسوقون في التطبيقات لكنها ليست مطابقة.')}</p></div>
@@ -4027,7 +4069,7 @@ function aivRecs(el){
     <div class="aivq"><h3>${TR('Question by question','سؤالًا بسؤال')}</h3>${R.prompts.map(p=>`<details class="card"><summary><span class="notr" dir="auto">${esc(p.text)}</span><span class="aivpill ${p.brands[0].rate?'ok':'no'}">${p.brands[0].rate?TR(`named in ${aPct(p.brands[0].rate)}`,`مذكورة في ${aPct(p.brands[0].rate)}`):TR('not named','غير مذكورة')}</span></summary>
       ${p.engines.map(e=>`<div class="aivans"><div class="ah"><b style="color:${AIE[e.engine]}">${esc((D.allEngines.find(x=>x.key===e.engine)||{}).name||e.engine)}</b> <span class="muted small">${TR(`named you in ${e.hits} of ${e.runs} runs`,`ذكرتك في ${e.hits} من ${e.runs} مرات`)}${e.comps.length?' · '+TR('also named','ذكرت أيضًا')+': '+e.comps.map(esc).join('، '):''}</span></div>
         <div class="at notr" dir="auto">${aivHi(e.answer,allNames)}</div>${e.sources.length?`<div class="muted small">${TR('Sources','المصادر')}: ${e.sources.map(esc).join(' · ')}</div>`:''}</div>`).join('')}</details>`).join('')}</div>`;
-  aivWire(el);
+  aivWire(el);aivTrendsWire(el);
 }
 function aivWire(el){const b=el.querySelector('#aivRun');if(b)b.onclick=async()=>{if(await aivPost('/api/ai/run',{},b)){renderAi();aivTick()}};if(AIV.d.report&&AIV.d.report.progress)aivTick()}
 function aivDemand(el){

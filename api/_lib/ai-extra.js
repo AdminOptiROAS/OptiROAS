@@ -253,8 +253,18 @@ export async function emailMonthly(userId) {
   const newSrc = ((rep.sources || {}).withYou || []).filter(s => s.isNew).map(s => s.domain);
   const v = (await sql`select data from ai_visits where user_id=${userId} order by uploaded_at desc limit 1`)[0];
   const S = rep.says || {};
+  // Position and tone a month ago vs now (from the weekly trends)
+  const TS = rep.trends && rep.trends.series && rep.trends.series['all|all'];
+  let posLine = null, toneLine = null;
+  if (TS && TS.length >= 2) {
+    const bt = rep.trends.batches, iOld = Math.max(0, bt.findIndex(b => Date.now() - new Date(b) < 25 * 864e5) - 1), a0 = TS[iOld], a1 = TS[TS.length - 1];
+    if (a0.avgPos != null && a1.avgPos != null) posLine = L(ar, `Average position when named: ${a1.avgPos.toFixed(1)} (a month ago: ${a0.avgPos.toFixed(1)}; 1 = named first).`, `متوسط ترتيبك عند ذكرك: ${a1.avgPos.toFixed(1)} (قبل شهر: ${a0.avgPos.toFixed(1)}؛ 1 = ذُكرت أولًا).`);
+    const pos = w => { const t = w.sent || {}, n = (t.positive || 0) + (t.neutral || 0) + (t.negative || 0) + (t.mixed || 0); return n ? (t.positive || 0) / n : null; };
+    if (pos(a1) != null && pos(a0) != null) toneLine = L(ar, `Positive answers about you: ${pct(pos(a1))} (a month ago: ${pct(pos(a0))}).`, `الإجابات الإيجابية عنك: ${pct(pos(a1))} (قبل شهر: ${pct(pos(a0))}).`);
+  }
   const paras = [
     L(ar, `Share of voice: ${pct(own.rate)} (a month ago: ${pct(old ? old.rate : own.rate)}).`, `حصة الظهور: ${pct(own.rate)} (قبل شهر: ${pct(old ? old.rate : own.rate)}).`),
+    posLine, toneLine,
     L(ar, `Your rank among tracked competitors: ${rank} of ${rep.total.brands.length}.`, `ترتيبك بين المنافسين المتابَعين: ${rank} من ${rep.total.brands.length}.`),
     top3 ? L(ar, `Most recommended in your questions: ${top3}.`, `الأكثر ترشيحًا في أسئلتك: ${top3}.`) : null,
     newSrc.length ? L(ar, `New websites putting you in AI answers: ${newSrc.slice(0, 5).join(', ')}.`, `مواقع جديدة تُدخلك في إجابات الذكاء الاصطناعي: ${newSrc.slice(0, 5).join('، ')}.`) : null,

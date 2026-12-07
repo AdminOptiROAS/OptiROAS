@@ -284,7 +284,34 @@ export async function summary(userId) {
   const earlier = await sql`select citations, found from ai_jobs where user_id=${userId} and kind='market' and status='done' and batch < ${latest.batch} and batch > ${latest.batch}::timestamptz - interval '120 days'`;
   return { ...out, batch: latest.batch, total: stat(rows), byEngine: group('engine'), byLang: group('lang'),
     domains: [...dom].sort((a, b) => b[1] - a[1]).slice(0, 15).map(([d, n]) => ({ domain: d, share: n / (rows.length || 1) })), prompts,
-    top: topBrands(rows, brand), says: brandSays(brandRows, await verifiedFacts(userId)), sources: sourcesFor(rows, earlier) };
+    top: topBrands(rows, brand), says: brandSays(brandRows, await verifiedFacts(userId)), sources: sourcesFor(rows, earlier), trends: await trendsOf(userId, brand).catch(() => null) };
+}
+
+// ---------- trends over the weeks ----------
+// Per week (batch), and per filter (assistant × language): how often the brand and each competitor are named,
+// the brand's average position and how often it's named first, plus the tone of answers about the brand by name.
+// Built from answers already stored, so it costs no extra AI calls.
+export async function trendsOf(userId, brand) {
+  const rows = await sql`select batch, engine, lang, kind, found, analysis->>'sentiment' as sent from ai_jobs
+    where user_id=${userId} and status='done' and batch >= (select coalesce(min(b), now()) from (select distinct batch as b from ai_jobs where user_id=${userId} order by b desc limit 12) x)`;
+  if (!rows.length) return null;
+  const batches = [...new Set(rows.map(r => +new Date(r.batch)))].sort((a, b) => a - b);
+  const comps = (brand.competitors || []).map(c => c.name);
+  const keys = [['all', 'all'], ...[...new Set(rows.map(r => r.engine))].map(e => [e, 'all']), ...['ar', 'en'].map(l => ['all', l])];
+  const series = {};
+  for (const [eng, lang] of keys) {
+    const pick = r => (eng === 'all' || r.engine === eng) && (lang === 'all' || r.lang === lang);
+    series[`${eng}|${lang}`] = batches.map(t => {
+      const rs = rows.filter(r => +new Date(r.batch) === t && pick(r));
+      const mk = rs.filter(r => r.kind !== 'brand'), n = mk.length, f = r => r.found || {};
+      const pos = mk.map(r => f(r).brand).filter(x => x > 0);
+      const sent = { positive: 0, neutral: 0, negative: 0, mixed: 0 };
+      rs.filter(r => r.kind === 'brand' && r.sent).forEach(r => { sent[r.sent] = (sent[r.sent] || 0) + 1; });
+      return { n, rate: n ? pos.length / n : null, avgPos: pos.length ? pos.reduce((a, b) => a + b, 0) / pos.length : null, first: n ? pos.filter(x => x === 1).length / n : null,
+        comps: Object.fromEntries(comps.map(c => [c, n ? mk.filter(r => (f(r).comps || {})[c] > 0).length / n : null])), sent };
+    });
+  }
+  return { batches: batches.map(t => new Date(t).toISOString()), comps, series };
 }
 
 // ---------- top brands across the client's questions ----------
