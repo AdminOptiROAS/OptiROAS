@@ -8,6 +8,118 @@
       "continue": true
     },
     {
+      "src": "^/index\\.html$",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.kiteoai.com"
+        }
+      ],
+      "status": 308,
+      "headers": {
+        "Location": "/"
+      }
+    },
+    {
+      "src": "^/kiteo\\.html$",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.kiteoai.com"
+        }
+      ],
+      "status": 308,
+      "headers": {
+        "Location": "/"
+      }
+    },
+    {
+      "src": "^/robots\\.txt$",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.kiteoai.com"
+        }
+      ],
+      "dest": "/media/kiteo-robots.txt"
+    },
+    {
+      "src": "^/sitemap\\.xml$",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.kiteoai.com"
+        }
+      ],
+      "dest": "/media/kiteo-sitemap.xml"
+    },
+    {
+      "src": "^/og\\.png$",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.kiteoai.com"
+        }
+      ],
+      "dest": "/kiteo-og.png"
+    },
+    {
+      "src": "^/index\\.html$",
+      "has": [
+        {
+          "type": "host",
+          "value": "kiteoai.com"
+        }
+      ],
+      "status": 308,
+      "headers": {
+        "Location": "/"
+      }
+    },
+    {
+      "src": "^/kiteo\\.html$",
+      "has": [
+        {
+          "type": "host",
+          "value": "kiteoai.com"
+        }
+      ],
+      "status": 308,
+      "headers": {
+        "Location": "/"
+      }
+    },
+    {
+      "src": "^/robots\\.txt$",
+      "has": [
+        {
+          "type": "host",
+          "value": "kiteoai.com"
+        }
+      ],
+      "dest": "/media/kiteo-robots.txt"
+    },
+    {
+      "src": "^/sitemap\\.xml$",
+      "has": [
+        {
+          "type": "host",
+          "value": "kiteoai.com"
+        }
+      ],
+      "dest": "/media/kiteo-sitemap.xml"
+    },
+    {
+      "src": "^/og\\.png$",
+      "has": [
+        {
+          "type": "host",
+          "value": "kiteoai.com"
+        }
+      ],
+      "dest": "/kiteo-og.png"
+    },
+    {
       "src": "^/(?!api/|media/|_vercel|.*\\.)(.*)$",
       "has": [
         {
