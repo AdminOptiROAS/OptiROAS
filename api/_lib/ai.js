@@ -120,12 +120,14 @@ async function post(url, headers, body) {
   return j;
 }
 const NOLOC = { claude: new Set(), openai: new Set() };
+// gpt-5 / gpt-5-mini / gpt-5-nano were shut down by OpenAI on 11 Dec 2026; fall back to the recommended replacement if an old name is still configured.
+export const openaiModel = (m = process.env.OPENAI_MODEL) => (!m || /^gpt-5(-mini|-nano|-pro)?(-\d{4}-\d{2}-\d{2})?$/.test(m)) ? 'gpt-5.6-terra' : m;
 export const ENGINES = {
   chatgpt: {
     name: 'ChatGPT', key: 'OPENAI_API_KEY',
     async ask(q, c) {
       const j = await post('https://api.openai.com/v1/responses', { Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
-        { model: process.env.OPENAI_MODEL || 'gpt-5-mini', instructions: sys(c), input: q, tools: [{ type: 'web_search', user_location: { type: 'approximate', country: c } }] });
+        { model: openaiModel(), instructions: sys(c), input: q, tools: [{ type: 'web_search', user_location: { type: 'approximate', country: c } }] });
       const parts = (j.output || []).filter(o => o.type === 'message').flatMap(o => o.content || []).filter(p => p.type === 'output_text');
       return { text: parts.map(p => p.text).join('\n'), cites: parts.flatMap(p => (p.annotations || []).filter(a => a.url).map(a => ({ url: a.url, title: a.title }))) };
     }

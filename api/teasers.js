@@ -26,12 +26,21 @@ async function runOne(co) {
   const names = [co.brand, co.ar, (host('https://' + co.site) || '').split('.')[0]].filter(x => x && x.length > 2);
   const site = host('https://' + co.site);
   const qs = questions(co), eng = enginesOn();
-  const jobs = qs.flatMap(q => eng.map(e => ({ q, e })));
-  const answers = await Promise.all(jobs.map(async ({ q, e }) => {
-    try { const a = await ENGINES[e].ask(q.q, 'SA'); return { q: q.id, e, text: a.text || '', cites: a.cites || [] }; }
-    catch (err) { return { q: q.id, e, text: '', cites: [], error: String(err.message || err).slice(0, 160) }; }
-  }));
-  const out = await Promise.all(answers.map(async a => {
+  // One queue per assistant (avoids Perplexity's rate limit); the assistants run side by side.
+  const answers = (await Promise.all(eng.map(async e => {
+    const got = [];
+    for (const q of qs) {
+      let a = null;
+      for (let t = 0; t < 2 && !a; t++) {
+        try { const r = await ENGINES[e].ask(q.q, 'SA'); a = { q: q.id, e, text: r.text || '', cites: r.cites || [] }; }
+        catch (err) { if (t === 1 || !/rate|429|overload/i.test(String(err.message))) a = { q: q.id, e, text: '', cites: [], error: String(err.message || err).slice(0, 160) }; else await new Promise(r => setTimeout(r, 4000)); }
+      }
+      got.push(a);
+    }
+    return got;
+  }))).flat();
+  const limit = async (items, n, fn) => { const out = []; let k = 0; await Promise.all(Array.from({ length: n }, async () => { while (k < items.length) { const j = k++; out[j] = await fn(items[j]); } })); return out; };
+  const out = await limit(answers, 4, async a => {
     const q = qs.find(x => x.id === a.q);
     const doms = [...new Set(a.cites.map(c => c.domain || host(c.url)).filter(Boolean))].slice(0, 8);
     const named = a.text ? firstHit(norm(a.text), names) >= 0 : false;
@@ -43,8 +52,8 @@ async function runOne(co) {
     }
     let brands = []; try { brands = await extractBrands(q.q, a.text); } catch {}
     const pos = brands.findIndex(b => firstHit(norm(b.name), names) >= 0) + 1;
-    return { ...base, pos: pos || (named ? -1 : 0), top: brands.slice(0, 6).map(b => b.name) };
-  }));
+    return { ...base, pos: pos || (named ? -1 : 0), top: brands.slice(0, 6).map(b => b.name), len: a.text.length };
+  });
   return { i: co.i, brand: co.brand, questions: qs.map(({ id, q, lang }) => ({ id, q, lang })), engines: eng, answers: out, at: new Date().toISOString() };
 }
 
@@ -54,7 +63,7 @@ export default async function handler(req, res) {
   const camp = CAMPAIGNS[String(req.query.c || '')];
   if (!camp) return json(res, 400, { error: 'Unknown campaign' });
   await ensure();
-  const idx = String(req.query.i || '').split(',').map(Number).filter(n => Number.isInteger(n) && camp[n]).slice(0, 4);
+  const idx = String(req.query.i || '').split(',').map(Number).filter(n => Number.isInteger(n) && camp[n]).slice(0, 3);
   if (req.query.get) {
     const rows = await sql`select idx, data from ai_teasers where campaign=${req.query.c} order by idx`;
     return json(res, 200, { count: rows.length, results: rows.filter(r => !idx.length || idx.includes(r.idx)).map(r => r.data) });

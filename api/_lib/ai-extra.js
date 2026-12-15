@@ -1,7 +1,7 @@
 import { sql } from './core.js';
 import { sendMail, layout, KITEO_SITE, KITEO_SUPPORT, mailOn } from './mail.js';
 import { isTester } from './ai.js';
-import { summary, COUNTRIES, host, ENGINES } from './ai.js';
+import { summary, COUNTRIES, host, ENGINES, openaiModel } from './ai.js';
 
 const pct = x => Math.round((x || 0) * 100) + '%';
 const eName = k => (ENGINES[k] || {}).name || k;
@@ -123,7 +123,7 @@ async function askWeb(prompt) {
   if (process.env.OPENAI_API_KEY) {
     const r = await fetch('https://api.openai.com/v1/responses', { method: 'POST', signal: AbortSignal.timeout(120000),
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
-      body: JSON.stringify({ model: process.env.REVIEWS_MODEL || process.env.OPENAI_MODEL || 'gpt-5-mini', input: prompt, tools: [{ type: 'web_search' }] }) });
+      body: JSON.stringify({ model: openaiModel(process.env.REVIEWS_MODEL || process.env.OPENAI_MODEL), input: prompt, tools: [{ type: 'web_search' }] }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error((j.error && j.error.message) || `HTTP ${r.status}`);
     return (j.output || []).filter(o => o.type === 'message').flatMap(o => o.content || []).filter(p => p.type === 'output_text').map(p => p.text).join('\n');
