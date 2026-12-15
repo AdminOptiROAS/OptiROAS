@@ -5,11 +5,28 @@
 import crypto from 'node:crypto';
 import { sql, json } from './_lib/core.js';
 import { ENGINES, enginesOn, norm, firstHit, host } from './_lib/ai.js';
-import { checkClaims } from './_lib/ai-llm.js';
 
+async function geminiJson(prompt) {
+  if (!process.env.GEMINI_API_KEY) return null;
+  const m = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, { method: 'POST', signal: AbortSignal.timeout(60000),
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
+    body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0 } }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error((j.error && j.error.message) || 'gemini ' + r.status);
+  const t = (((j.candidates || [])[0] || {}).content || {}).parts?.map(p => p.text || '').join('') || '';
+  const mm = t.match(/\{[\s\S]*\}/); return mm ? JSON.parse(mm[0]) : null;
+}
+async function describe(co, question, answer) {
+  const j = await geminiJson(`An AI assistant was asked: "${question}"\nAnswer below. In one English sentence (max 30 words), say how the answer presents ${co.brand}. Then "sentiment": positive, neutral, negative or mixed. "known": false if it says it has no reliable information about ${co.brand} or confuses it with another company. "recommends": true if it recommends ${co.brand}.\nJSON: {"summary":"","sentiment":"","known":true,"recommends":true}\n\nAnswer:\n${String(answer).slice(0, 8000)}`);
+  return j || {};
+}
 // Brand list for a teaser: first 10 names only, with room for long answers (the product's helper can run out of tokens on long lists).
 async function extractBrands(question, answer) {
-  if (!answer || answer.length < 20 || !process.env.ANTHROPIC_API_KEY) return [];
+  if (!answer || answer.length < 20) return [];
+  const prompt = `A shopper asked an AI assistant: "${question}"\nList the first 10 brands, stores or online retailers that the answer recommends or names as places to buy, in the order they first appear. Write each name as it appears (keep Arabic in Arabic). Skip websites only cited as sources, and skip general markets or malls.\nJSON: {"brands":["..."]}\n\nAnswer:\n${String(answer).slice(0, 8000)}`;
+  try { const g = await geminiJson(prompt); if (g && Array.isArray(g.brands)) return g.brands.filter(Boolean).slice(0, 10).map(n => ({ name: String(n).slice(0, 80) })); } catch {}
+  if (!process.env.ANTHROPIC_API_KEY) return [];
   const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', signal: AbortSignal.timeout(60000),
     headers: { 'Content-Type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
     body: JSON.stringify({ model: process.env.ANALYSIS_MODEL || 'claude-haiku-5-5', max_tokens: 1500, system: 'You extract structured data from text. Reply with one JSON object and nothing else.',
@@ -23,7 +40,13 @@ import ksa1 from './_lib/campaigns-ksa1.js';
 
 const TEASER_KEY_SHA = '2c7d8774b2f96129ee327648d2c6e8e7eac823673450e176ed2104cc0334cf2d';
 const CAMPAIGNS = { ksa1 };
-let ready;
+let ready, CLAUDE_DOWN = false;
+async function claudeUp() {
+  if (!process.env.ANTHROPIC_API_KEY) return false;
+  const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
+    body: JSON.stringify({ model: process.env.ANTHROPIC_MODEL || 'claude-haiku-5-5', max_tokens: 5, messages: [{ role: 'user', content: 'ok' }] }) }).catch(() => null);
+  return !!(r && r.ok);
+}
 const ensure = () => ready || (ready = sql`create table if not exists ai_teasers(campaign text, idx int, data jsonb, created_at timestamptz default now(), primary key(campaign, idx))`);
 
 export function questions(co) {
@@ -38,7 +61,7 @@ export function questions(co) {
 async function runOne(co) {
   const names = [co.brand, co.ar, (host('https://' + co.site) || '').split('.')[0]].filter(x => x && x.length > 2);
   const site = host('https://' + co.site);
-  const qs = questions(co), eng = enginesOn();
+  const qs = questions(co), eng = enginesOn().filter(e => !(e === 'claude' && CLAUDE_DOWN));
   // One queue per assistant (avoids Perplexity's rate limit); the assistants run side by side.
   const answers = (await Promise.all(eng.map(async e => {
     const got = [];
@@ -60,12 +83,12 @@ async function runOne(co) {
     const base = { q: a.q, e: a.e, named, error: a.error, doms, cited: !!(site && doms.some(d => d === site || d.endsWith('.' + site))) };
     if (!a.text) return base;
     if (q.byName) {
-      let c = null; try { c = await checkClaims({ brand: co.brand, facts: '', country: 'Saudi Arabia', question: q.q, answer: a.text, lang: 'en' }); } catch {}
-      return { ...base, summary: c && c.summary, sentiment: c && c.sentiment, known: c ? c.known : named, excerpt: a.text.slice(0, 500) };
+      let c = {}; try { c = await describe(co, q.q, a.text); } catch {}
+      return { ...base, summary: c.summary || null, sentiment: c.sentiment || null, known: c.known !== false, recommends: c.recommends === true, excerpt: a.text.slice(0, 500), text: a.text.slice(0, 6000) };
     }
     let brands = []; try { brands = await extractBrands(q.q, a.text); } catch {}
     const pos = brands.findIndex(b => firstHit(norm(b.name), names) >= 0) + 1;
-    return { ...base, pos: pos || (named ? -1 : 0), top: brands.slice(0, 6).map(b => b.name), len: a.text.length };
+    return { ...base, pos: pos || (named ? -1 : 0), top: brands.slice(0, 8).map(b => b.name), len: a.text.length, text: a.text.slice(0, 6000) };
   });
   return { i: co.i, brand: co.brand, questions: qs.map(({ id, q, lang }) => ({ id, q, lang })), engines: eng, answers: out, at: new Date().toISOString() };
 }
@@ -76,12 +99,14 @@ export default async function handler(req, res) {
   const camp = CAMPAIGNS[String(req.query.c || '')];
   if (!camp) return json(res, 400, { error: 'Unknown campaign' });
   await ensure();
-  const idx = String(req.query.i || '').split(',').map(Number).filter(n => Number.isInteger(n) && camp[n]).slice(0, 3);
+  const idx = String(req.query.i || '').split(',').filter(x => x !== '').map(Number).filter(n => Number.isInteger(n) && camp[n]).slice(0, 3);
   if (req.query.get) {
     const rows = await sql`select idx, data from ai_teasers where campaign=${req.query.c} order by idx`;
+    if (req.query.sum) return json(res, 200, { count: rows.length, sum: rows.map(r => ({ i: r.idx, b: r.data.brand, ok: (r.data.answers || []).filter(a => !a.error && (a.top || []).length + (a.summary ? 1 : 0)).length, err: (r.data.answers || []).filter(a => a.error).map(a => a.e + ':' + a.q), at: r.data.at })) });
     return json(res, 200, { count: rows.length, results: rows.filter(r => !idx.length || idx.includes(r.idx)).map(r => r.data) });
   }
   if (!idx.length) return json(res, 400, { error: 'Pass i=0,1,2' });
+  CLAUDE_DOWN = !(await claudeUp());
   const results = await Promise.all(idx.map(n => runOne(camp[n]).catch(e => ({ i: n, error: String(e.message || e) }))));
   for (const r of results) if (!r.error) await sql`insert into ai_teasers(campaign, idx, data) values(${req.query.c}, ${r.i}, ${JSON.stringify(r)}::jsonb) on conflict (campaign, idx) do update set data=excluded.data, created_at=now()`;
   return json(res, 200, { results });
