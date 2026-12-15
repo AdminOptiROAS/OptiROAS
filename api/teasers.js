@@ -102,6 +102,7 @@ export default async function handler(req, res) {
   const idx = String(req.query.i || '').split(',').filter(x => x !== '').map(Number).filter(n => Number.isInteger(n) && camp[n]).slice(0, 3);
   if (req.query.get) {
     const rows = await sql`select idx, data from ai_teasers where campaign=${req.query.c} order by idx`;
+    if (req.query.slim) return json(res, 200, { results: rows.map(r => ({ ...r.data, answers: (r.data.answers || []).map(a => { const { text, excerpt, len, ...x } = a; return { ...x, top: (a.top || []).slice(0, 6), doms: (a.doms || []).slice(0, 6) }; }) })) });
     if (req.query.sum) return json(res, 200, { count: rows.length, sum: rows.map(r => ({ i: r.idx, b: r.data.brand, ok: (r.data.answers || []).filter(a => !a.error && (a.top || []).length + (a.summary ? 1 : 0)).length, err: (r.data.answers || []).filter(a => a.error).map(a => a.e + ':' + a.q), at: r.data.at })) });
     return json(res, 200, { count: rows.length, results: rows.filter(r => !idx.length || idx.includes(r.idx)).map(r => r.data) });
   }
