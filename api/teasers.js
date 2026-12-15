@@ -5,7 +5,20 @@
 import crypto from 'node:crypto';
 import { sql, json } from './_lib/core.js';
 import { ENGINES, enginesOn, norm, firstHit, host } from './_lib/ai.js';
-import { extractBrands, checkClaims } from './_lib/ai-llm.js';
+import { checkClaims } from './_lib/ai-llm.js';
+
+// Brand list for a teaser: first 10 names only, with room for long answers (the product's helper can run out of tokens on long lists).
+async function extractBrands(question, answer) {
+  if (!answer || answer.length < 20 || !process.env.ANTHROPIC_API_KEY) return [];
+  const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', signal: AbortSignal.timeout(60000),
+    headers: { 'Content-Type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
+    body: JSON.stringify({ model: process.env.ANALYSIS_MODEL || 'claude-haiku-5-5', max_tokens: 1500, system: 'You extract structured data from text. Reply with one JSON object and nothing else.',
+      messages: [{ role: 'user', content: `A shopper asked an AI assistant: "${question}"\nList the first 10 brands, stores or online retailers that the answer recommends or names as places to buy, in the order they first appear. Write each name as it appears (keep Arabic in Arabic). Skip websites only cited as sources, and skip general markets or malls.\nJSON: {"brands":["..."]}\n\nAnswer:\n${String(answer).slice(0, 8000)}` }] }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error((j.error && j.error.message) || 'extract ' + r.status);
+  const t = (j.content || []).filter(b => b.type === 'text').map(b => b.text).join(''), m = t.match(/\{[\s\S]*\}/);
+  return ((m && JSON.parse(m[0]).brands) || []).filter(Boolean).slice(0, 10).map(n => ({ name: String(n).slice(0, 80) }));
+}
 import ksa1 from './_lib/campaigns-ksa1.js';
 
 const TEASER_KEY_SHA = '2c7d8774b2f96129ee327648d2c6e8e7eac823673450e176ed2104cc0334cf2d';
