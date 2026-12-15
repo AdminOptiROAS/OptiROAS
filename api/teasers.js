@@ -1,0 +1,66 @@
+// Batch teaser checks for cold outreach (team use). Runs the same 4 assistants as the Kiteo product
+// for a few companies from a campaign file and returns a compact result; results are also kept in ai_teasers.
+// Access: ?k=<token> whose SHA-256 matches TEASER_KEY_SHA below (the token itself is not stored in the repo).
+// GET /api/teasers?c=ksa1&i=0,1,2[&k=...]   or   &get=1 to read saved results without re-running.
+import crypto from 'node:crypto';
+import { sql, json } from './_lib/core.js';
+import { ENGINES, enginesOn, norm, firstHit, host } from './_lib/ai.js';
+import { extractBrands, checkClaims } from './_lib/ai-llm.js';
+import ksa1 from './_lib/campaigns-ksa1.js';
+
+const TEASER_KEY_SHA = '2c7d8774b2f96129ee327648d2c6e8e7eac823673450e176ed2104cc0334cf2d';
+const CAMPAIGNS = { ksa1 };
+let ready;
+const ensure = () => ready || (ready = sql`create table if not exists ai_teasers(campaign text, idx int, data jsonb, created_at timestamptz default now(), primary key(campaign, idx))`);
+
+export function questions(co) {
+  return [
+    { id: 'ar', lang: 'ar', q: `ما أفضل ${co.cat_ar} في ${co.city_ar}؟` },
+    { id: 'en', lang: 'en', q: `What are the best ${co.cat_en} in ${co.city}?` },
+    { id: 'online', lang: 'en', q: `Where should I buy ${co.prod} online in Saudi Arabia?` },
+    { id: 'name', lang: 'en', q: `What do you know about ${co.brand} (${co.site}) in Saudi Arabia? Would you recommend it for ${co.prod}?`, byName: true }
+  ];
+}
+
+async function runOne(co) {
+  const names = [co.brand, co.ar, (host('https://' + co.site) || '').split('.')[0]].filter(x => x && x.length > 2);
+  const site = host('https://' + co.site);
+  const qs = questions(co), eng = enginesOn();
+  const jobs = qs.flatMap(q => eng.map(e => ({ q, e })));
+  const answers = await Promise.all(jobs.map(async ({ q, e }) => {
+    try { const a = await ENGINES[e].ask(q.q, 'SA'); return { q: q.id, e, text: a.text || '', cites: a.cites || [] }; }
+    catch (err) { return { q: q.id, e, text: '', cites: [], error: String(err.message || err).slice(0, 160) }; }
+  }));
+  const out = await Promise.all(answers.map(async a => {
+    const q = qs.find(x => x.id === a.q);
+    const doms = [...new Set(a.cites.map(c => c.domain || host(c.url)).filter(Boolean))].slice(0, 8);
+    const named = a.text ? firstHit(norm(a.text), names) >= 0 : false;
+    const base = { q: a.q, e: a.e, named, error: a.error, doms, cited: !!(site && doms.some(d => d === site || d.endsWith('.' + site))) };
+    if (!a.text) return base;
+    if (q.byName) {
+      let c = null; try { c = await checkClaims({ brand: co.brand, facts: '', country: 'Saudi Arabia', question: q.q, answer: a.text, lang: 'en' }); } catch {}
+      return { ...base, summary: c && c.summary, sentiment: c && c.sentiment, known: c ? c.known : named, excerpt: a.text.slice(0, 500) };
+    }
+    let brands = []; try { brands = await extractBrands(q.q, a.text); } catch {}
+    const pos = brands.findIndex(b => firstHit(norm(b.name), names) >= 0) + 1;
+    return { ...base, pos: pos || (named ? -1 : 0), top: brands.slice(0, 6).map(b => b.name) };
+  }));
+  return { i: co.i, brand: co.brand, questions: qs.map(({ id, q, lang }) => ({ id, q, lang })), engines: eng, answers: out, at: new Date().toISOString() };
+}
+
+export default async function handler(req, res) {
+  const k = String((req.query && req.query.k) || '');
+  if (crypto.createHash('sha256').update(k).digest('hex') !== TEASER_KEY_SHA) return json(res, 404, { error: 'Not found' });
+  const camp = CAMPAIGNS[String(req.query.c || '')];
+  if (!camp) return json(res, 400, { error: 'Unknown campaign' });
+  await ensure();
+  const idx = String(req.query.i || '').split(',').map(Number).filter(n => Number.isInteger(n) && camp[n]).slice(0, 4);
+  if (req.query.get) {
+    const rows = await sql`select idx, data from ai_teasers where campaign=${req.query.c} order by idx`;
+    return json(res, 200, { count: rows.length, results: rows.filter(r => !idx.length || idx.includes(r.idx)).map(r => r.data) });
+  }
+  if (!idx.length) return json(res, 400, { error: 'Pass i=0,1,2' });
+  const results = await Promise.all(idx.map(n => runOne(camp[n]).catch(e => ({ i: n, error: String(e.message || e) }))));
+  for (const r of results) if (!r.error) await sql`insert into ai_teasers(campaign, idx, data) values(${req.query.c}, ${r.i}, ${JSON.stringify(r)}::jsonb) on conflict (campaign, idx) do update set data=excluded.data, created_at=now()`;
+  return json(res, 200, { results });
+}

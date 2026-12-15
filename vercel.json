@@ -163,6 +163,9 @@
     },
     "api/health.js": {
       "maxDuration": 120
+    },
+    "api/teasers.js": {
+      "maxDuration": 300
     }
   },
   "crons": [
