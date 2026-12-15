@@ -166,6 +166,9 @@
     },
     "api/teasers.js": {
       "maxDuration": 300
+    },
+    "api/admin/campaign.js": {
+      "maxDuration": 120
     }
   },
   "crons": [
