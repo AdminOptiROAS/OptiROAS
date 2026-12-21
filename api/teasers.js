@@ -58,10 +58,10 @@ export function questions(co) {
   ];
 }
 
-async function runOne(co) {
+async function runOne(co, only) {
   const names = [co.brand, co.ar, (host('https://' + co.site) || '').split('.')[0]].filter(x => x && x.length > 2);
   const site = host('https://' + co.site);
-  const qs = questions(co), eng = enginesOn().filter(e => !(e === 'claude' && CLAUDE_DOWN));
+  const qs = questions(co), eng = enginesOn().filter(e => !(e === 'claude' && CLAUDE_DOWN) && (!only || only.includes(e)));
   // One queue per assistant (avoids Perplexity's rate limit); the assistants run side by side.
   const answers = (await Promise.all(eng.map(async e => {
     const got = [];
@@ -102,13 +102,22 @@ export default async function handler(req, res) {
   const idx = String(req.query.i || '').split(',').filter(x => x !== '').map(Number).filter(n => Number.isInteger(n) && camp[n]).slice(0, 3);
   if (req.query.get) {
     const rows = await sql`select idx, data from ai_teasers where campaign=${req.query.c} order by idx`;
+    if (req.query.sent) return json(res, 200, { sent: await sql`select campaign, idx, email, ok, sent_at from outreach_sent order by sent_at`.catch(() => []) });
     if (req.query.slim) return json(res, 200, { results: rows.map(r => ({ ...r.data, answers: (r.data.answers || []).map(a => { const { text, excerpt, len, ...x } = a; return { ...x, top: (a.top || []).slice(0, 6), doms: (a.doms || []).slice(0, 6) }; }) })) });
     if (req.query.sum) return json(res, 200, { count: rows.length, sum: rows.map(r => ({ i: r.idx, b: r.data.brand, ok: (r.data.answers || []).filter(a => !a.error && (a.top || []).length + (a.summary ? 1 : 0)).length, err: (r.data.answers || []).filter(a => a.error).map(a => a.e + ':' + a.q), at: r.data.at })) });
     return json(res, 200, { count: rows.length, results: rows.filter(r => !idx.length || idx.includes(r.idx)).map(r => r.data) });
   }
   if (!idx.length) return json(res, 400, { error: 'Pass i=0,1,2' });
   CLAUDE_DOWN = !(await claudeUp());
-  const results = await Promise.all(idx.map(n => runOne(camp[n]).catch(e => ({ i: n, error: String(e.message || e) }))));
+  const only = req.query.eng ? String(req.query.eng).split(',') : null;
+  let results = await Promise.all(idx.map(n => runOne(camp[n], only).catch(e => ({ i: n, error: String(e.message || e) }))));
+  if (only) {
+    const prev = await sql`select idx, data from ai_teasers where campaign=${req.query.c} and idx = any(${idx})`;
+    results = results.map(r => { const o = prev.find(p => p.idx === r.i); if (!o || r.error) return r; const d = o.data;
+      const ran = new Set(r.answers.filter(a => !a.error).map(a => a.e + ':' + a.q));
+      const answers = [...d.answers.filter(a => !ran.has(a.e + ':' + a.q)), ...r.answers.filter(a => !a.error || !d.answers.some(b => b.e === a.e && b.q === a.q && !b.error))];
+      return { ...d, answers, engines: [...new Set([...(d.engines || []), ...r.engines])], at: r.at }; });
+  }
   for (const r of results) if (!r.error) await sql`insert into ai_teasers(campaign, idx, data) values(${req.query.c}, ${r.i}, ${JSON.stringify(r)}::jsonb) on conflict (campaign, idx) do update set data=excluded.data, created_at=now()`;
   return json(res, 200, { results });
 }
