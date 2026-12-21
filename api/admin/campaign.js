@@ -7,7 +7,7 @@ import ksa1 from '../_lib/outreach/ksa1.js';
 //   /api/admin/campaign?c=ksa1                 -> TEST: 3 sample emails to the Kiteo admin mailbox
 //   /api/admin/campaign?c=ksa1&to=clients      -> LIVE: every company in the batch not emailed yet (one email each, throttled)
 //   &only=0,3,7 limits a live send to those companies. Each company is emailed once; re-opening the link skips those already sent.
-const senders = () => (process.env.KITEO_OUTREACH_EMAILS || 'ibrahim.m.haidar@gmail.com').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+const senders = () => (process.env.KITEO_OUTREACH_EMAILS || 'ibrahim.m.haidar@gmail.com,admin@kiteoai.com').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
 const CAMPAIGNS = { ksa1 };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const tag = (html, src) => html.replace(/href="(https:\/\/(?:www\.)?(?:kiteoai\.com|calendly\.com)[^"#]*)(#[^"]*)?"/g, (m, url, hash) =>
@@ -15,7 +15,8 @@ const tag = (html, src) => html.replace(/href="(https:\/\/(?:www\.)?(?:kiteoai\.
 
 export default async function handler(req, res) {
   const user = await currentUser(req);
-  if (!user || !(isAdmin(user) || senders().includes(String(user.email || '').toLowerCase()))) return json(res, 403, { error: 'Team accounts only. Sign in on kiteoai.com first.' });
+  if (!user) return json(res, 401, { error: `Not signed in on ${req.headers.host}. Sign in on this same address, then open the link again.` });
+  if (!(isAdmin(user) || senders().includes(String(user.email || '').toLowerCase()))) return json(res, 403, { error: `Signed in as ${user.email}, which is not on the team list. Add it to KITEO_OUTREACH_EMAILS in Vercel, or sign in with the team account.` });
   const key = String(req.query.c || ''), list = CAMPAIGNS[key];
   if (!list) return json(res, 404, { error: 'Unknown campaign', campaigns: Object.keys(CAMPAIGNS) });
   await sql`create table if not exists outreach_sent(campaign text, idx int, email text, ok boolean, sent_at timestamptz default now(), primary key(campaign, idx))`;

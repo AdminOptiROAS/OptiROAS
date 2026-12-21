@@ -14,12 +14,13 @@ import * as maqraaFu from '../_lib/outreach/maqraa-kk-fu.js';
 // Team only (ADMIN_EMAILS, signed in): send a prepared Kiteo outreach email as a TEST to the Kiteo admin mailbox.
 // Open /api/admin/outreach?r=maqraa-kk while signed in. It never sends to the lead from here.
 // Who may trigger it: ADMIN_EMAILS, plus KITEO_OUTREACH_EMAILS (comma-separated; defaults to the owner's account).
-const senders = () => (process.env.KITEO_OUTREACH_EMAILS || 'ibrahim.m.haidar@gmail.com').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+const senders = () => (process.env.KITEO_OUTREACH_EMAILS || 'ibrahim.m.haidar@gmail.com,admin@kiteoai.com').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
 const REPORTS = { 'maqraa-kk': maqraaKK, ybf, sinopec, 'saudi-mais': saudiMais, ardco, 'sinopec-fu': sinopecFu, 'saudi-mais-fu': saudiMaisFu, 'ardco-fu': ardcoFu, 'maqraa-kk-fu': maqraaFu };
 
 export default async function handler(req, res) {
   const user = await currentUser(req);
-  if (!user || !(isAdmin(user) || senders().includes(String(user.email || '').toLowerCase()))) return json(res, 403, { error: 'Team accounts only. Sign in on kiteoai.com first.' });
+  if (!user) return json(res, 401, { error: `Not signed in on ${req.headers.host}. Sign in on this same address, then open the link again.` });
+  if (!(isAdmin(user) || senders().includes(String(user.email || '').toLowerCase()))) return json(res, 403, { error: `Signed in as ${user.email}, which is not on the team list. Add it to KITEO_OUTREACH_EMAILS in Vercel, or sign in with the team account.` });
   const r = REPORTS[String((req.query && req.query.r) || '')];
   if (!r) return json(res, 404, { error: 'Unknown report.', reports: Object.keys(REPORTS) });
   // Default: a [TEST] copy to the Kiteo admin mailbox. &to=client sends the real email to the lead's address set in the report file.
