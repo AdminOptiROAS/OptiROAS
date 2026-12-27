@@ -1525,16 +1525,16 @@ html[data-brand=kiteo] #kup{display:none!important}
   <article class="kplan" id="kplan" data-cycle="monthly">
     <div class="kplan-top">
       <h2>Kiteo</h2>
-      <div class="kpr m"><b class="num" dir="ltr" id="kpAmtM">AED 475</b><span>per month</span></div>
-      <div class="kpr y"><b class="num" dir="ltr" id="kpAmtY">AED 4,845</b><span>per year</span></div>
+      <div class="kpr m"><b class="num" dir="ltr" id="kpAmtM">SAR 485</b><span>per month</span></div>
+      <div class="kpr y"><b class="num" dir="ltr" id="kpAmtY">SAR 4,950</b><span>per year</span></div>
       <p class="kpreg m kbfonly">Black Friday price. Regular price AED 709 a month.</p>
       <p class="kpreg y kbfonly">Black Friday price. Regular price AED 7,232 a year.</p>
-      <p class="kpreg m ksaleonly">End-of-year sale price, yours to keep. Regular price AED 475 a month.</p>
-      <p class="kpreg y ksaleonly">End-of-year sale price, yours to keep. Regular price AED 4,845 a year.</p>
+      <p class="kpreg m ksaleonly">End-of-year sale price, yours to keep. Regular price SAR 485 a month.</p>
+      <p class="kpreg y ksaleonly">End-of-year sale price, yours to keep. Regular price SAR 4,950 a year.</p>
       <a class="btn lg kbtn-y kpbuy" id="kpBuy" href="#kpricing">Subscribe now</a>
       <a class="btn lg kbtn-y kpbuy" id="kpDash" href="#ai" hidden>Open my dashboard</a>
-      <p class="kpbill m" id="kpBillM"><b>AED 475 billed monthly, before tax.</b><span>Renews each month at AED 475 until you cancel. Cancel anytime.</span></p>
-      <p class="kpbill y" id="kpBillY"><b>AED 4,845 billed annually, before tax.</b><span>15% less than paying monthly for 12 months (12 × AED 475 = AED 5,700). Renews each year at AED 4,845 until you cancel.</span></p>
+      <p class="kpbill m" id="kpBillM"><b>SAR 485 billed monthly, before tax.</b><span>Renews each month at SAR 485 until you cancel. Cancel anytime.</span></p>
+      <p class="kpbill y" id="kpBillY"><b>SAR 4,950 billed annually, before tax.</b><span>15% less than paying monthly for 12 months (12 × SAR 485 = SAR 5,820). Renews each year at SAR 4,950 until you cancel.</span></p>
       <a class="btn kbtn-line kpportal" id="kpPortal" href="#kpricing" hidden>Manage my subscription</a>
       <p class="kpstate" id="kpState" role="status" hidden></p>
       <form class="kpoffer" id="kpOffer" novalidate><p class="kpo-t" id="kpOfferT">Not ready yet? We’ll email you the 20% code.</p><div class="kpo-r"><input type="email" name="email" id="kpOfferE" autocomplete="email" dir="ltr" placeholder="you@company.com" required aria-label="Email"><button class="btn" type="submit" id="kpOfferB" style="color:#0a1f5c;border:1.5px solid #0a1f5c;background:transparent">Email me the code</button></div><input name="website2" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true"><p class="kpo-m" id="kpOfferM" role="status" hidden></p></form>
@@ -3303,8 +3303,8 @@ function kWaitInit(){const F=$('kwaitForm');if(!F||F._on)return;F._on=1;F.addEve
   if(!br){say(TR('Enter your brand name.','أدخل اسم علامتك التجارية.'),1);F.brand.focus();return}
   b.disabled=true;try{await api('/api/ai/request',{method:'POST',body:JSON.stringify({service:'commerce',email:em,brand:br,website2:F.website2.value,lang:LANG})});say(TR('You’re on the list. We’ll email you before launch.','تم تسجيلك. سنراسلك قبل الإطلاق.'));F.reset()}catch(er){say(er.message,1)}b.disabled=false})}
 // Kiteo subscription (Black Friday prices: AED 475/month, AED 4,845/year). Payment links carry metadata brand=kiteo; the Stripe webhook sets plan 'kiteo'.
-const KSTRIPE={monthly:'https://buy.stripe.com/7sY8wI8AvbxXe0QamP7N607',yearly:'https://buy.stripe.com/eVq9AM9EzatT9KA52v7N608',portal:'https://billing.stripe.com/p/login/eVq3co03ZdG53mc2Un7N600'};
-const KPRICE={monthly:475,yearly:4845};
+const KSTRIPE={monthly:'https://buy.stripe.com/3cIdR29EzgShg8Y0Mf7N60b',yearly:'https://buy.stripe.com/dRm00c7wr9pP9KA0Mf7N60c',portal:'https://billing.stripe.com/p/login/eVq3co03ZdG53mc2Un7N600'};
+const KPRICE={monthly:485,yearly:4950}; // SAR (since 27 Dec 2026; the old AED 475 / 4,845 links are no longer used)
 // Black Friday offer ends at the end of 10 December 2026 (Dubai). After that the badge, pill and struck-through prices hide themselves.
 const KBF_END=Date.parse('2026-12-11T00:00:00+04:00');if(Date.now()>=KBF_END)document.documentElement.classList.add('kbf-over');
 // After the offer: if regular-price payment links are set here, the page and checkout switch together. Until then both stay at the prices above.
@@ -3312,11 +3312,11 @@ const KSTRIPE_REG={monthly:'',yearly:''},KPRICE_REG={monthly:709,yearly:7232};
 if(Date.now()>=KBF_END&&KSTRIPE_REG.monthly&&KSTRIPE_REG.yearly){KSTRIPE.monthly=KSTRIPE_REG.monthly;KSTRIPE.yearly=KSTRIPE_REG.yearly;KPRICE.monthly=KPRICE_REG.monthly;KPRICE.yearly=KPRICE_REG.yearly}
 // End-of-year sale: SAR 99 a month / SAR 999 a year until 7 Jan 2027 (Dubai time); buyers keep the price on renewal.
 // The page and checkout switch together, and only once both sale payment links are set here.
-let KCUR='AED';
+let KCUR='SAR';
 const KSALE={end:Date.parse('2027-01-08T00:00:00+04:00'),cur:'SAR',monthly:99,yearly:999,links:{monthly:'https://buy.stripe.com/bJeaEQ8Av0TjaOEamP7N609',yearly:'https://buy.stripe.com/6oU00c183dG54qg9iL7N60a'}};
 if(Date.now()<KSALE.end&&KSALE.links.monthly&&KSALE.links.yearly){document.documentElement.classList.add('ksale-on');KSTRIPE.monthly=KSALE.links.monthly;KSTRIPE.yearly=KSALE.links.yearly;KPRICE.monthly=KSALE.monthly;KPRICE.yearly=KSALE.yearly;KCUR=KSALE.cur}
 function kPriceText(){const m=KPRICE.monthly,y=KPRICE.yearly,f=n=>n.toLocaleString('en-US'),sv=Math.round((1-y/(m*12))*100),set=(id,h)=>{const e=$(id);if(e&&!e._en&&!e._enHTML)e.innerHTML=h};
-  if(m===475&&KCUR==='AED')return;const C=KCUR,CA=C==='SAR'?'ريال':'درهم',sale=document.documentElement.classList.contains('ksale-on');
+  const C=KCUR,CA=C==='SAR'?'ريال':'درهم',sale=document.documentElement.classList.contains('ksale-on');
   set('kpAmtM',C+' '+f(m));set('kpAmtY',C+' '+f(y));const sb=$('kpSave');if(sb)sb.textContent=TR(`save ${sv}%`,`وفّر ${sv}%`);
   const renM=sale?TR(`Renews at ${C} ${f(m)} a month for as long as you stay subscribed. Cancel anytime.`,`يتجدد بـ ${f(m)} ${CA} شهريًا طوال فترة اشتراكك. يمكنك الإلغاء في أي وقت.`):TR(`Renews each month at ${C} ${f(m)} until you cancel. Cancel anytime.`,`يتجدد كل شهر بـ ${f(m)} ${CA} حتى تلغي. يمكنك الإلغاء في أي وقت.`);
   const renY=sale?TR(`Renews at ${C} ${f(y)} a year for as long as you stay subscribed.`,`يتجدد بـ ${f(y)} ${CA} سنويًا طوال فترة اشتراكك.`):TR(`Renews each year at ${C} ${f(y)} until you cancel.`,`يتجدد كل سنة بـ ${f(y)} ${CA} حتى تلغي.`);
@@ -3328,7 +3328,7 @@ function kPriceInit(){const P=$('kplan');if(!P)return;try{kPriceText()}catch(x){
   if(!P._on){P._on=1;document.querySelectorAll('.kcycle button').forEach(b=>b.onclick=()=>set(b.dataset.c));
     $('kpBuy').onclick=e=>{e.preventDefault();e.stopPropagation();const c=P.dataset.cycle,u=ST.me&&ST.me.user; // stopPropagation: the site-wide #link router would otherwise send the visitor straight back to pricing
       if(!KSTRIPE[c]){toast(TR('Online payment opens shortly. Message us and we’ll set you up today.','الدفع الإلكتروني يُفعّل قريبًا. راسلنا ونفعّل اشتراكك اليوم.'),6000);return}
-      try{px('InitiateCheckout',{value:KPRICE[c],currency:'AED',content_name:'Kiteo '+c})}catch(x){}track('k_checkout');
+      try{px('InitiateCheckout',{value:KPRICE[c],currency:KCUR,content_name:'Kiteo '+c})}catch(x){}track('k_checkout');
       if(!u){try{sessionStorage.setItem('kpay',c)}catch(x){}ST.acctMode='signup';openAcct({ok:true,t:TR('Create your Kiteo account first. You’ll go straight to payment after.','أنشئ حسابك في Kiteo أولًا، وبعدها تنتقل مباشرة إلى الدفع.')});return}
       location.href=kPayLink(c)}}
   const O=$('kpOffer');if(O&&!O._on){O._on=1;O.onsubmit=async e=>{e.preventDefault();const M=$('kpOfferM'),B=$('kpOfferB'),em=$('kpOfferE').value.trim();const say=(t,bad)=>{M.hidden=false;M.textContent=t;M.style.color=bad?'var(--bad)':''};
@@ -3383,7 +3383,7 @@ async function kAwaitAccess(){ST.kpaying=true;if(ST.page==='ai')renderAi();
   for(let i=0;i<20;i++){await new Promise(r=>setTimeout(r,i?3000:1500));try{await loadMe()}catch(e){}if(ST.me&&(ST.me.user&&ST.me.user.ai))break}
   ST.kpaying=false;if(ST.me&&(ST.me.user&&ST.me.user.ai)){toast(TR('You’re in! Start by setting up your brand.','تم! ابدأ بإعداد علامتك التجارية.'),6000);go('ai')}
   else{if(ST.page==='ai')renderAi();toast(TR('We’re still confirming your payment. Refresh in a minute, or message us and we’ll unlock it.','ما زلنا نؤكد الدفع. حدّث الصفحة بعد دقيقة، أو راسلنا ونفعّل حسابك.'),9000)}}
-function kPaidThanks(){if(!window.KITEO||!/[?&]paid=1\b/.test(location.search))return;try{const q=new URLSearchParams(location.search),c=q.get('c')==='yearly'?'yearly':'monthly';px('Subscribe',{value:KPRICE[c],currency:'AED',content_name:'Kiteo '+c})}catch(x){}toast(TR('Payment received. Welcome to Kiteo! Your dashboard is unlocking now.','تم الدفع. أهلًا بك في Kiteo! لوحتك تُفتح الآن.'),7000);try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}kAwaitAccess()}
+function kPaidThanks(){if(!window.KITEO||!/[?&]paid=1\b/.test(location.search))return;try{const q=new URLSearchParams(location.search),c=q.get('c')==='yearly'?'yearly':'monthly';px('Subscribe',{value:KPRICE[c],currency:KCUR,content_name:'Kiteo '+c})}catch(x){}toast(TR('Payment received. Welcome to Kiteo! Your dashboard is unlocking now.','تم الدفع. أهلًا بك في Kiteo! لوحتك تُفتح الآن.'),7000);try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}kAwaitAccess()}
 function kPayResume(){let c=null;try{c=sessionStorage.getItem('kpay')}catch(e){}if(!c||!window.KITEO||!(ST.me&&ST.me.user)||!KSTRIPE[c])return;try{sessionStorage.removeItem('kpay')}catch(e){}if(ST.me.user.plan!=='kiteo')location.href=kPayLink(c)}
 function aivPitch(el){
   if(ST.kpaying&&el){el.innerHTML=`<div class="card kwaitpay"><span class="spin" aria-hidden="true"></span><h2>${TR('Payment received','تم استلام الدفع')}</h2><p class="muted">${TR('Unlocking your dashboard. This takes a few seconds…','نفتح لوحتك الآن. يستغرق ذلك ثوانٍ…')}</p></div>`;return}
@@ -4946,6 +4946,7 @@ const I18P=[
  [/^Meta: (.+)$/,'Meta: $1'],[/^Google Ads: (.+)$/,'Google Ads: $1'],
  [/^(\d+) files?$/,'$1 ملفات']
 ];
+Object.assign(I18N.txt,{"End-of-year sale price, yours to keep. Regular price SAR 485 a month.":"سعر تخفيضات نهاية العام، يبقى لك عند التجديد. السعر المعتاد 485 ريال شهريًا.","End-of-year sale price, yours to keep. Regular price SAR 4,950 a year.":"سعر تخفيضات نهاية العام، يبقى لك عند التجديد. السعر المعتاد 4,950 ريال سنويًا.","SAR 485 billed monthly, before tax.":"485 ريال تُدفع شهريًا، قبل الضريبة.","Renews each month at SAR 485 until you cancel. Cancel anytime.":"يتجدد كل شهر بـ 485 ريال حتى تلغي. يمكنك الإلغاء في أي وقت.","SAR 4,950 billed annually, before tax.":"4,950 ريال تُدفع سنويًا، قبل الضريبة."});
 Object.assign(I18N.txt,{"End-of-year sale · SAR 99 a month":"تخفيضات نهاية العام · 99 ريال شهريًا","End-of-year sale · ends 7 January 2027":"تخفيضات نهاية العام · تنتهي 7 يناير 2027","End-of-year sale price, yours to keep. Regular price AED 475 a month.":"سعر تخفيضات نهاية العام، يبقى لك عند التجديد. السعر المعتاد 475 درهم شهريًا.","End-of-year sale price, yours to keep. Regular price AED 4,845 a year.":"سعر تخفيضات نهاية العام، يبقى لك عند التجديد. السعر المعتاد 4,845 درهم سنويًا."});
 Object.assign(I18N.txt,{"Request a free AI visibility report": "اطلب تقرير ظهورك المجاني", "Free. We email your report within one working day.": "مجاني. نرسل تقريرك بالبريد خلال يوم عمل واحد.", "Check my website": "افحص موقعي", "Free and instant. Needs your website and email.": "مجاني وفوري. يحتاج موقعك وبريدك الإلكتروني.", "Shoppers now ask AI what to buy. Kiteo checks ChatGPT, Gemini, Perplexity and Claude every week, shows where you’re recommended and who ranks above you, and tells you what to improve.": "المتسوقون صاروا يسألون الذكاء الاصطناعي ماذا يشترون. يفحص Kiteo كل أسبوع ChatGPT وGemini وPerplexity وClaude، ويوضح أين يُرشَّح نشاطك ومن يسبقك، وما الذي تحسّنه.", "A shopper asks ChatGPT": "متسوّق يسأل ChatGPT", "Example": "مثال", "Your brand ranked #3": "علامتك في المرتبة 3", "for “Best oud perfume in Riyadh”, after Competitors A and B": "في سؤال «أفضل عطر عود في الرياض»، بعد المنافسَين أ وب", "Why you’re not #1": "لماذا لست الأول", "ChatGPT cites two Riyadh gift guides that list Competitors A and B. Neither mentions you.": "يستشهد ChatGPT بدليلَي هدايا في الرياض يذكران المنافسَين أ وب، ولا يذكرك أيٌّ منهما.", "What to do": "ماذا تفعل", "Get listed in those two guides with your prices and branch addresses.": "احرص على الظهور في هذين الدليلين بأسعارك وعناوين فروعك.", "See a sample report": "شاهد تقريرًا نموذجيًا", "Free AI report": "تقرير مجاني", "Request a free AI visibility report. We email it within one working day.": "اطلب تقرير ظهورك المجاني. نرسله بالبريد خلال يوم عمل واحد.", "Black Friday price · ends 10 December 2026": "سعر الجمعة البيضاء · ينتهي 10 ديسمبر 2026", "Black Friday price. Regular price AED 709 a month.": "سعر الجمعة البيضاء. السعر المعتاد 709 درهم شهريًا.", "Black Friday price. Regular price AED 7,232 a year.": "سعر الجمعة البيضاء. السعر المعتاد 7,232 درهم سنويًا.", "AED 475 billed monthly, before tax.": "475 درهم تُدفع شهريًا، قبل الضريبة.", "Renews each month at AED 475 until you cancel. Cancel anytime.": "يتجدد كل شهر بـ 475 درهم حتى تلغي. يمكنك الإلغاء في أي وقت.", "AED 4,845 billed annually, before tax.": "4,845 درهم تُدفع سنويًا، قبل الضريبة.", "15% less than paying monthly for 12 months (12 × AED 475 = AED 5,700). Renews each year at AED 4,845 until you cancel.": "أقل بـ 15% من الدفع الشهري لمدة 12 شهرًا (12 × 475 = 5,700 درهم). يتجدد كل سنة بـ 4,845 درهم حتى تلغي.", "What’s new in AI": "جديد الذكاء الاصطناعي", "Send feedback": "أرسل ملاحظاتك"});I18N.unit=I18N.unit||{};Object.assign(I18N.unit,{"See when AI <em>recommends</em> your brand, and what to improve.": "اعرف متى <em>يرشّح</em> الذكاء الاصطناعي علامتك، وما الذي تحسّنه.", "See a sample report <span aria-hidden=\"true\">→</span>": "شاهد تقريرًا نموذجيًا <span aria-hidden=\"true\">←</span>"});
 const I18_SKIP='#report,script,style,.notr,textarea,input';

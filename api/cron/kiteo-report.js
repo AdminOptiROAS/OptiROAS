@@ -18,7 +18,7 @@ const PAGE = { khome: 'Home', kfeatures: 'What you get', khow: 'How it works', k
   kprivacy: 'Privacy policy', kterms: 'Terms of use', kdeletion: 'Data deletion', ai: 'Dashboard', account: 'Account', signin: 'Sign in', reset: 'Password reset' };
 const one = async q => (await q)[0] || {};
 const n0 = v => Number(v) || 0;
-const aed = v => 'AED ' + Math.round(n0(v)).toLocaleString('en-US');
+const aed = v => 'SAR ' + Math.round(n0(v)).toLocaleString('en-US');
 const mins = s => { s = Math.round(n0(s)); return s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${s % 60}s`; };
 const delta = (a, b) => { a = n0(a); b = n0(b); if (a === b) return ''; const d = a - b; return `<span style="color:${d > 0 ? '#1a7f4b' : '#c0392b'};font-size:12px"> ${d > 0 ? '▲' : '▼'} ${Math.abs(d)}</span>`; };
 
@@ -110,18 +110,18 @@ export default async function handler(req, res) {
       ['Visitors', t1.visitors, t0.visitors], ['Page views', t1.views, t0.views], ['Visitors who saw Pricing', t1.pricing, t0.pricing],
       ['New accounts', newAcc.length, prevAcc.length], ['Free AI check and service requests', newChecks.length, prevReq.filter(r => !isWait(r)).length],
       ['Kiteo Commerce waitlist sign-ups', newWait.length, prevReq.filter(isWait).length], ['"Subscribe now" clicks', e1.clicks, e0.clicks],
-      ['New subscriptions', e1.subs, e0.subs], ['Revenue (AED, after promo codes, before VAT)', Math.round(n0(e1.revenue)), Math.round(n0(e0.revenue))], ['Cancellations', e1.cancels, e0.cancels],
+      ['New subscriptions', e1.subs, e0.subs], ['Revenue (SAR, after promo codes, before VAT)', Math.round(n0(e1.revenue)), Math.round(n0(e0.revenue))], ['Cancellations', e1.cancels, e0.cancels],
       ['', '', ''], ['Totals', '', ''], ['Kiteo accounts', accounts.length, ''], ['  email confirmed', accounts.filter(a => a.email_verified_at).length, ''],
       ['  brand set up', accounts.filter(a => a.tracked).length, ''], ['Active subscribers', subscribers, ''], ['All requests', requests.filter(r => !isWait(r)).length, ''],
       ['Kiteo Commerce waitlist', requests.filter(isWait).length, ''], ['', '', ''], ['Generated (UAE)', uae(new Date()), ''], ['Team and tester accounts are left out.', '', '']] },
-    { name: '30-day trend', widths: [12, 10, 11, 10, 12, 10, 12, 12, 14], rows: [['Day (UAE)', 'Visitors', 'Page views', 'Accounts', 'Free checks', 'Waitlist', 'Subscribe clicks', 'Subscriptions', 'Revenue (AED)'],
+    { name: '30-day trend', widths: [12, 10, 11, 10, 12, 10, 12, 12, 14], rows: [['Day (UAE)', 'Visitors', 'Page views', 'Accounts', 'Free checks', 'Waitlist', 'Subscribe clicks', 'Subscriptions', 'Revenue (SAR)'],
       ...trend.map(t => [new Date(t.day).toISOString().slice(0, 10), t.visitors, t.views, t.accounts, t.checks, t.waitlist, t.clicks, t.subs, Math.round(n0(t.revenue))])] },
     { name: 'Traffic today', widths: [22, 10, 10, 16, 4, 26, 10, 10], rows: [['Page', 'Views', 'Visitors', 'Avg time per visitor', '', 'Source', 'Visitors', 'Views'],
       ...Array.from({ length: Math.max(pages.length, sources.length) }, (_, i) => { const p = pages[i], s = sources[i];
         return [p ? PAGE[p.page] || p.page : '', p ? p.views : '', p ? p.visitors : '', p ? mins(p.secs / Math.max(1, p.visitors)) : '', '', s ? s.src : '', s ? s.visitors : '', s ? s.views : '']; })] },
     { name: 'Accounts', widths: [22, 32, 22, 24, 17, 10, 10, 10, 14, 10, 18, 10], rows: [['Name', 'Email', 'Brand', 'Website', 'Signed up (UAE)', 'Email confirmed', 'Brand set up', 'Subscribed', 'Country', 'AI answers so far', 'Source', 'Language'], ...accounts.map(accRow)] },
     { name: 'Requests', widths: [17, 22, 22, 24, 14, 22, 32, 18, 10, 12], rows: [['Received (UAE)', 'Request', 'Brand', 'Website', 'Country', 'Name', 'Email', 'Phone / WhatsApp', 'Language', 'Has an account'], ...requests.map(reqRow)] },
-    { name: 'Subscriptions', widths: [17, 14, 14, 22, 32, 30], rows: [['When (UAE)', 'Event', 'Paid (AED)', 'Name / brand', 'Email', 'Details'],
+    { name: 'Subscriptions', widths: [17, 14, 14, 22, 32, 30], rows: [['When (UAE)', 'Event', 'Paid (SAR)', 'Name / brand', 'Email', 'Details'],
       ...subsList.map(s => [uae(s.at), s.val != null ? 'Subscribed' : 'Cancelled', s.val != null ? Math.round(n0(s.val)) : '', s.name || s.brand || '', s.email || '', s.detail || ''])] }
   ]);
 
