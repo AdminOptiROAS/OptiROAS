@@ -191,7 +191,8 @@ export async function siteCheck(website, { country = 'SA' } = {}) {
     fixAr: 'انشر صفحة أسعار أو باقات كنص (لا «تواصل معنا» فقط)، مع رابط لها من الرئيسية. عندما يسأل المشترون الذكاء الاصطناعي عن تكلفة خدمة مثل خدمتك، يذكر من يعرض أسعاره.' });
   else add({ id: 'prices', group: 'content', status: price ? 'pass' : 'warn', impact: 'medium', en: 'Prices visible in the page text', ar: 'الأسعار ظاهرة في نص الصفحة',
     fixEn: 'Show prices in local currency as text (not only in images or after clicking). Shoppers ask AI for prices; if it can\'t find yours it quotes a competitor\'s.', fixAr: 'اعرض الأسعار بالعملة المحلية كنص (لا في الصور فقط أو بعد النقر). المتسوقون يسألون الذكاء الاصطناعي عن الأسعار، وإذا لم يجد سعرك ذكر سعر منافس.' });
-  const imgs = [...H.matchAll(/<img\b[^>]*>/gi)].map(m => m[0]), noAlt = imgs.filter(t => !(attr(t, 'alt') || '').trim()).length;
+  // tracking pixels (1×1, hidden, ad/analytics hosts) aren't content images
+  const imgs = [...H.matchAll(/<img\b[^>]*>/gi)].map(m => m[0]).filter(t => !/(width|height)\s*=\s*["']?[01]["'\s>/]|display\s*:\s*none|facebook\.com\/tr|analytics\.tiktok|sc-static\.net|googletagmanager|google-analytics|doubleclick|bat\.bing|px\.ads|\/pixel/i.test(t)), noAlt = imgs.filter(t => !(attr(t, 'alt') || '').trim()).length;
   if (imgs.length >= 3) add({ id: 'alt', group: 'content', status: noAlt / imgs.length <= 0.2 ? 'pass' : 'warn', impact: 'low', en: 'Images have descriptions (alt text)', ar: 'الصور لها أوصاف (alt)',
     detail: `${noAlt} of ${imgs.length} images without alt text`, detailAr: `${noAlt} من ${imgs.length} صور بدون وصف`, fixEn: 'Describe product images with alt text (product name, colour, size) in the page language.', fixAr: 'صِف صور المنتجات بنص alt (اسم المنتج، اللون، المقاس) بلغة الصفحة.' });
   const og = meta(H, 'og:title') && meta(H, 'og:image');
