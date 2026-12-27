@@ -3540,7 +3540,7 @@ async function renderAi(){
     ${stp<3?`<ol class="aivflow">${[[TR('Set up your brand','أعدّ علامتك'),TR('Brand, competitors and the questions your customers ask','العلامة والمنافسون والأسئلة التي يطرحها عملاؤك')],[TR('Run your first check','شغّل فحصك الأول'),TR('We ask ChatGPT, Gemini, Perplexity and Claude','نسأل ChatGPT وGemini وPerplexity وClaude')],[TR('See your results','شاهد نتائجك'),TR('Recommendations, what AI says about you, and next steps','التوصيات، وماذا يقول الذكاء الاصطناعي عنك، والخطوات التالية')]].map(([t,d],i)=>`<li class="${i+1<stp?'done':i+1===stp?'on':''}"><span class="n">${i+1<stp?'✓':i+1}</span><span><b>${t}</b><small>${d}</small></span></li>`).join('')}</ol>`:''}
     <div class="rtabs aivtabs" role="tablist">${tabs.map(([k,l])=>`<button class="rtab" type="button" role="tab" data-aitab="${k}" aria-selected="${AIV.tab===k}"${!B&&k!=='setup'?` disabled title="${TR('Unlocks after you save your brand in Setup','يُفتح بعد حفظ علامتك في الإعداد')}"`:''}>${!B&&k!=='setup'?'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="vertical-align:-1px;margin-inline-end:4px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>':''}${l}</button>`).join('')}</div>${!B?`<p class="muted small" style="margin:8px 0 0">${TR('The other tabs unlock once you save your brand name and at least one customer question below. Your first check then starts, and results appear here in 10 to 20 minutes.','تُفتح التبويبات الأخرى بعد حفظ اسم علامتك وسؤال واحد على الأقل أدناه. يبدأ فحصك الأول عندها، وتظهر النتائج هنا خلال 10 إلى 20 دقيقة.')}</p>`:''}<div id="aivBody"></div>`;
   el.querySelectorAll('[data-aitab]').forEach(b=>b.onclick=()=>{AIV.tab=b.dataset.aitab;renderAi()});
-  ({site:aivSite,recs:aivRecs,says:aivSays,places:aivPlaces,reviews:aivReviews,demand:aivDemand,visits:aivVisits,setup:aivSetup})[AIV.tab]($('aivBody'));
+  aivDraw(({site:aivSite,recs:aivRecs,says:aivSays,places:aivPlaces,reviews:aivReviews,demand:aivDemand,visits:aivVisits,setup:aivSetup})[AIV.tab],$('aivBody'));
   try{kTourAuto(D)}catch(e){}
   if(AIV.tab==='recs'&&R&&R.batch){const bd=$('aivBody'),h=aivPlan();bd.insertAdjacentHTML('afterbegin',(h||'')+aivHub());aivServiceWire(bd);aivHubWire(bd);bd.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.go==='hub'){$('aivHub').scrollIntoView({behavior:'smooth',block:'start'});return}AIV.tab=b.dataset.go;renderAi();window.scrollTo(0,0)});aivUpdates(bd)}
 }
@@ -3550,9 +3550,18 @@ async function aivPost(path,body,btn){
   finally{AIV.busy=false;if(btn&&btn.isConnected){btn.disabled=false;btn.textContent=t}}
 }
 // keeps answering queued questions while the page is open
+// Draw one dashboard tab; if its data is missing or broken, say so and offer a retry instead of leaving the page stuck
+function aivDraw(fn,el){if(!el)return;try{fn(el)}catch(e){console.error('Kiteo tab failed',AIV.tab,e);
+  el.innerHTML=`<div class="card" style="padding:22px" role="alert"><p><b>${TR('This section couldn’t load.','تعذّر تحميل هذا القسم.')}</b></p><p class="muted small">${TR('Your data is safe. Try again, or open another tab and come back. If it keeps happening, tell us on WhatsApp.','بياناتك محفوظة. حاول مجددًا، أو افتح تبويبًا آخر وعد. إن تكرر ذلك، أخبرنا عبر واتساب.')}</p><button class="btn quiet sm" type="button" id="aivRetry">${TR('Try again','حاول مجددًا')}</button></div>`;
+  const r=$('aivRetry');if(r)r.onclick=()=>{AIV.d=null;renderAi()}}}
 async function aivTick(){
   if(AIV.ticking)return;AIV.ticking=true;
-  try{while(ST.page==='ai'&&AIV.d&&AIV.d.report&&AIV.d.report.progress){if(!(await aivPost('/api/ai/tick')))break;if(AIV.tab==='recs'||AIV.tab==='says')renderAi()}}finally{AIV.ticking=false}
+  const nap=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;
+  try{while(ST.page==='ai'&&AIV.d&&AIV.d.report&&AIV.d.report.progress){
+    if(document.hidden){await nap(3000);continue}
+    let j=null;try{j=await api('/api/ai/tick',{method:'POST',body:'{}'});fails=0}catch(e){if(++fails>=3)break;await nap(5000);continue}
+    if(j&&!AIV.busy){AIV.d=j;if(AIV.tab==='recs'||AIV.tab==='says')renderAi()}
+    await nap(2000)}}finally{AIV.ticking=false}
 }
 // Trends over the weeks: share of voice (you vs competitors), average position, and tone of answers about you. Filter by assistant and language.
 function aivTrendChart(lines,opt){const W=330,H=150,L=34,Rr=8,T=10,Bt=24,n=opt.n;if(n<2)return '';
