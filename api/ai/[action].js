@@ -213,6 +213,16 @@ export default async function handler(req, res) {
     // country or keywords changed: the cached keyword data no longer applies
     const kw = (await sql`select country, data from ai_kw where user_id=${u.id}`)[0];
     if (kw && (kw.country !== country || JSON.stringify((kw.data || {}).asked || []) !== JSON.stringify(keywords.length ? keywords : [brand, ...aliases]))) await sql`delete from ai_kw where user_id=${u.id}`;
+    // "Save and run my first check": queue it now (never a second copy, and only if no check has run yet); the open page then works through it
+    if (b.run && enginesOn().length) {
+      const lb = (await sql`select last_batch_at from ai_brands where user_id=${u.id}`)[0];
+      const open = (await sql`select count(*)::int as n from ai_jobs where user_id=${u.id} and status in ('queued','running')`)[0].n;
+      if (!open && !(lb && lb.last_batch_at)) {
+        const firstEver = !(await sql`select 1 from ai_jobs where user_id=${u.id} and kind='market' limit 1`).length;
+        await enqueue(u.id);
+        if (firstEver) await notifyFirstStart(u.id);
+      }
+    }
     return json(res, 200, await state(u));
   }
 
@@ -236,7 +246,7 @@ export default async function handler(req, res) {
       await enqueue(u.id);
       if (firstEver) await notifyFirstStart(u.id);
     }
-    await work({ userId: u.id, ms: 45000 });
+    if (!b.quick) await work({ userId: u.id, ms: 45000 });
     return json(res, 200, await state(u));
   }
 
