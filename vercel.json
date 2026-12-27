@@ -1,6 +1,52 @@
 {
   "routes": [
     {
+      "src": "^/about/?$",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.kiteoai.com"
+        }
+      ],
+      "dest": "/kiteo-about.html"
+    },
+    {
+      "src": "^/llms\\.txt$",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.kiteoai.com"
+        }
+      ],
+      "headers": {
+        "Content-Type": "text/plain; charset=utf-8"
+      },
+      "dest": "/media/kiteo-llms.txt"
+    },
+    {
+      "src": "^/about/?$",
+      "has": [
+        {
+          "type": "host",
+          "value": "kiteoai.com"
+        }
+      ],
+      "dest": "/kiteo-about.html"
+    },
+    {
+      "src": "^/llms\\.txt$",
+      "has": [
+        {
+          "type": "host",
+          "value": "kiteoai.com"
+        }
+      ],
+      "headers": {
+        "Content-Type": "text/plain; charset=utf-8"
+      },
+      "dest": "/media/kiteo-llms.txt"
+    },
+    {
       "src": "^/claude/?$",
       "has": [
         {

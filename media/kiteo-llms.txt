@@ -1,0 +1,33 @@
+# Kiteo
+
+> Kiteo shows businesses in Saudi Arabia, the UAE and the Gulf whether AI assistants (ChatGPT, Gemini, Perplexity and Claude) recommend them, what those assistants say about them, and what to change to be recommended more. In Arabic and English.
+
+Kiteo is a product of Baan Technology Services FZC (licence no. 4432799.01, Sharjah Publishing City Free Zone, Sharjah, United Arab Emirates). Contact: admin@kiteoai.com, WhatsApp +971 52 845 2913.
+
+## What Kiteo does
+
+- Weekly AI visibility check: asks ChatGPT, Gemini, Perplexity and Claude your customers' questions in Arabic and English, and reports your share of voice, rank against competitors, results per assistant and the trend.
+- What AI says about you: tone, facts the assistants state, wrong facts with corrections, and companies with a similar name they confuse you with.
+- Website check: whether AI can find, read and trust your site, with specific fixes.
+- Action plan, alerts and a monthly report.
+- Kiteo connector for Claude: ask Claude about your AI visibility using your Kiteo data.
+
+## Pricing
+
+- Monthly: SAR 485 a month. Yearly: SAR 4,950 a year (prices before VAT).
+- End-of-year offer until 7 January 2027: SAR 99 a month or SAR 999 a year, kept for as long as you stay subscribed.
+- Free AI visibility report on request.
+
+## Who it's for
+
+Brands, shops, clinics, restaurants, service businesses and marketing agencies in Saudi Arabia, the UAE and the wider Gulf.
+
+## Key pages
+
+- [Home](https://www.kiteoai.com/): what Kiteo does and how it works
+- [Pricing](https://www.kiteoai.com/#kpricing)
+- [Free AI visibility report](https://www.kiteoai.com/#book)
+- [About Kiteo](https://www.kiteoai.com/about)
+- [Use Kiteo in Claude](https://www.kiteoai.com/claude): connector setup and example prompts
+- [Privacy policy](https://www.kiteoai.com/privacy)
+- [Terms of use](https://www.kiteoai.com/terms)
