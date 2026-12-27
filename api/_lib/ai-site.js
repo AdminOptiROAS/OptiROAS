@@ -139,7 +139,10 @@ export async function siteCheck(website, { country = 'SA' } = {}) {
     fixEn: 'Shoppers in the Gulf ask AI in Arabic. Publish Arabic pages (with hreflang="ar") for your products, not just English.', fixAr: 'المتسوقون في الخليج يسألون الذكاء الاصطناعي بالعربية. انشر صفحات عربية لمنتجاتك (مع hreflang="ar")، لا الإنجليزية فقط.' });
   const T = schemaTypes(H);
   // Online shop or a service / software business? Shops get product, price and marketplace advice; others get services, pricing page and professional profiles.
-  const shop = has(T, 'Product', 'ProductGroup', 'OfferCatalog', 'Store', 'OnlineStore') || /add[\s_-]?to[\s_-]?(cart|bag|basket)|\/(cart|basket|checkout)\b|cdn\.shopify|salla\.(sa|network)|cdn\.zid|woocommerce|magento|أضف (إلى|الى|لل)\s?(السلة|سلة)|سلة المشتريات|اشتر(ِ)? الآن/i.test(H);
+  const shop = !has(T, 'SoftwareApplication', 'WebApplication', 'Service', 'ProfessionalService', 'MedicalBusiness', 'Physician') && (has(T, 'Product', 'ProductGroup', 'OfferCatalog', 'Store', 'OnlineStore')
+    || /cdn\.shopify|shopify\.com\/s\/files|salla\.(sa|network)|cdn\.zid|woocommerce|wp-content\/plugins\/woocommerce|magento|static\.wixstatic\.com\/.*stores|ecwid/i.test(H)
+    || /<(button|a)\b[^>]*>\s*(<[^>]+>\s*)*(add to (cart|bag|basket)|buy now|أضف (إلى|الى|لل)\s?(السلة|سلة)|اشتر(ِ)? الآن)/i.test(H)
+    || /action\s*=\s*["'][^"']*\/cart(\/add)?["']/i.test(H));
   const org = has(T, 'Organization', 'Corporation', 'LocalBusiness', 'Store', 'OnlineStore', 'Brand', 'ClothingStore', 'HealthAndBeautyBusiness', 'Restaurant', 'MedicalBusiness');
   add({ id: 'org', group: 'trust', status: org ? (T.sameAs >= 2 ? 'pass' : 'warn') : 'fail', impact: 'high', en: 'Brand details in structured data (Organization)', ar: 'بيانات العلامة المنظّمة (Organization)',
     detail: org ? (T.sameAs >= 2 ? `${T.sameAs} social profiles linked` : 'No social profiles linked (sameAs)') : '', detailAr: org && T.sameAs < 2 ? 'لا توجد روابط لحساباتك الاجتماعية (sameAs)' : '',
