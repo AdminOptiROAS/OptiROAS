@@ -1,6 +1,26 @@
 {
   "routes": [
     {
+      "src": "^/claude/?$",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.kiteoai.com"
+        }
+      ],
+      "dest": "/kiteo-claude.html"
+    },
+    {
+      "src": "^/claude/?$",
+      "has": [
+        {
+          "type": "host",
+          "value": "kiteoai.com"
+        }
+      ],
+      "dest": "/kiteo-claude.html"
+    },
+    {
       "src": "^/\\.well-known/oauth-protected-resource(/.*)?$",
       "dest": "/api/oauth/[step]?step=resource"
     },

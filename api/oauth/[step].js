@@ -49,12 +49,12 @@ export default async function handler(req, res) {
     return json(res, 200, {
       issuer: base, authorization_endpoint: `${base}/api/oauth/authorize`, token_endpoint: `${base}/api/oauth/token`, registration_endpoint: `${base}/api/oauth/register`,
       response_types_supported: ['code'], grant_types_supported: ['authorization_code', 'refresh_token'], code_challenge_methods_supported: ['S256'],
-      token_endpoint_auth_methods_supported: ['none'], scopes_supported: [SCOPE], service_documentation: `${base}/`
+      token_endpoint_auth_methods_supported: ['none'], scopes_supported: [SCOPE], service_documentation: `${base}/claude`
     });
   }
   if (step === 'resource') {
     cors(res);
-    return json(res, 200, { resource: `${base}/api/mcp`, authorization_servers: [base], scopes_supported: [SCOPE], bearer_methods_supported: ['header'], resource_name: 'Kiteo', resource_documentation: `${base}/` });
+    return json(res, 200, { resource: `${base}/api/mcp`, authorization_servers: [base], scopes_supported: [SCOPE], bearer_methods_supported: ['header'], resource_name: 'Kiteo', resource_documentation: `${base}/claude` });
   }
 
   await ensureSchema(); await ensureMcp();
