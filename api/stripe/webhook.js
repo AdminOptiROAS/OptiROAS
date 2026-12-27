@@ -73,6 +73,14 @@ export default async function handler(req, res) {
     const ps = ts(o.current_period_start || it.current_period_start), pe = ts(o.current_period_end || it.current_period_end);
     const r = await sql`update users set plan=${plan}, period_start=coalesce(${ps}, period_start), period_end=coalesce(${pe}, period_end) where stripe_customer_id=${o.customer} returning id`;
     if (!r.length) console.error('stripe webhook: no user yet for customer', o.customer, ev.type);
+    if (kiteo && r.length) {
+      // What My account shows: status, plan, price, renewal date and any code applied. Card details stay in Stripe (Manage billing).
+      const pr = it.price || {}, d = o.discount || (o.discounts && typeof o.discounts[0] === 'object' ? o.discounts[0] : null), cp = d && (d.coupon || (d.source && d.source.coupon)) || null;
+      const kb = { status: ev.type.endsWith('deleted') ? 'canceled' : o.status, amount: pr.unit_amount != null ? pr.unit_amount / 100 : null, currency: String(pr.currency || '').toUpperCase() || null,
+        cycle: (pr.recurring && pr.recurring.interval) === 'year' ? 'yearly' : 'monthly', renews: pe, cancelAtEnd: !!o.cancel_at_period_end, sale: (o.metadata && o.metadata.sale) || null,
+        off: cp && typeof cp === 'object' ? (cp.percent_off ? { pct: cp.percent_off, forever: cp.duration === 'forever' } : cp.amount_off ? { amt: cp.amount_off / 100, forever: cp.duration === 'forever' } : null) : (o.discounts && o.discounts.length ? { code: true } : null), at: new Date().toISOString() };
+      await sql`update users set kbill=${JSON.stringify(kb)}::jsonb where id=${r[0].id}`;
+    }
     if (kiteo && ev.type === 'customer.subscription.deleted') await sql`insert into site_events(user_id, ev, site, detail) values(${r[0] ? r[0].id : null}, 'k_cancelled', 'kiteo', ${(o.metadata && o.metadata.cycle) || ''})`;
   }
   return json(res, 200, { received: true });

@@ -125,6 +125,7 @@ export function ensureSchema() {
     await sql`alter table users add column if not exists nurture_step int not null default 0`;
     await sql`alter table users add column if not exists nurture_at timestamptz`;
     await sql`alter table users add column if not exists mkt_unsub_at timestamptz`;
+    await sql`alter table users add column if not exists kbill jsonb`; // Kiteo billing summary from Stripe webhooks (status, price, cycle, renewal), shown on My account
     // People who asked (usually on a phone) to email themselves the link to run their audit on a computer; kept for follow-up and retargeting
     await sql`create table if not exists leads(
       email text primary key, lang text, source text, campaign text, vid text, page text,
@@ -195,7 +196,7 @@ export async function startSession(res, userId) {
 export async function currentUser(req) {
   const t = cookies(req).or_session; if (!t) return null;
   await ensureSchema();
-  const r = await sql`select u.id,u.email,u.name,u.plan,u.email_verified_at,u.vertical from sessions s join users u on u.id=s.user_id
+  const r = await sql`select u.id,u.email,u.name,u.plan,u.email_verified_at,u.vertical,u.brand,u.kbill,u.period_end from sessions s join users u on u.id=s.user_id
     where s.token_hash=${sha(t)} and s.expires_at>now() and u.brand=${siteOf(req)}`;
   return r[0] || null;
 }

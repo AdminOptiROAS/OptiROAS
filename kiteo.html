@@ -3381,9 +3381,44 @@ function kStepsSync(){const S=$('kSteps');if(!S)return;const u=ST.me&&ST.me.user
 // Back from Stripe: keep checking until the payment is confirmed (the Stripe webhook can take a few seconds), then open setup.
 async function kAwaitAccess(){ST.kpaying=true;if(ST.page==='ai')renderAi();
   for(let i=0;i<20;i++){await new Promise(r=>setTimeout(r,i?3000:1500));try{await loadMe()}catch(e){}if(ST.me&&(ST.me.user&&ST.me.user.ai))break}
-  ST.kpaying=false;if(ST.me&&(ST.me.user&&ST.me.user.ai)){toast(TR('You’re in! Start by setting up your brand.','تم! ابدأ بإعداد علامتك التجارية.'),6000);go('ai')}
+  ST.kpaying=false;if(ST.me&&(ST.me.user&&ST.me.user.ai)){if(ST.page==='ai')renderAi();kSubConfirm()}
   else{if(ST.page==='ai')renderAi();toast(TR('We’re still confirming your payment. Refresh in a minute, or message us and we’ll unlock it.','ما زلنا نؤكد الدفع. حدّث الصفحة بعد دقيقة، أو راسلنا ونفعّل حسابك.'),9000)}}
-function kPaidThanks(){if(!window.KITEO||!/[?&]paid=1\b/.test(location.search))return;try{const q=new URLSearchParams(location.search),c=q.get('c')==='yearly'?'yearly':'monthly';px('Subscribe',{value:KPRICE[c],currency:KCUR,content_name:'Kiteo '+c})}catch(x){}toast(TR('Payment received. Welcome to Kiteo! Your dashboard is unlocking now.','تم الدفع. أهلًا بك في Kiteo! لوحتك تُفتح الآن.'),7000);try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}kAwaitAccess()}
+// Subscription summary shared by My account and the confirmation after checkout (details come from the Stripe webhook)
+function kSubInfo(u){const b=(u&&u.billing)||{},on=!!(u&&u.plan==='kiteo'),loc=LANG==='ar'?'ar-AE-u-nu-latn':'en-GB';
+  const date=d=>d?new Date(d).toLocaleDateString(loc,{day:'numeric',month:'long',year:'numeric'}):'';
+  const cyc=b.cycle==='yearly'?'yearly':'monthly',cur=b.currency||KCUR,amt=b.amount!=null?b.amount:null;
+  const per=cyc==='yearly'?TR('a year','سنويًا'):TR('a month','شهريًا');
+  const money=v=>LANG==='ar'?`${Number(v).toLocaleString('en-US')} ${cur==='SAR'?'ريال':cur==='AED'?'درهم':cur}`:`${cur} ${Number(v).toLocaleString('en-US')}`;
+  const off=b.off||null,free=off&&off.pct===100;
+  let status,cls;if(!on){status=b.status==='canceled'?TR('Cancelled','ملغى'):TR('Not subscribed','غير مشترك');cls='Low'}
+  else if(b.status==='past_due'){status=TR('Payment overdue','الدفع متأخر');cls='High'}
+  else if(b.cancelAtEnd){status=TR('Active, cancels at period end','نشط، يُلغى بنهاية الفترة');cls='Medium'}
+  else{status=TR('Active','نشط');cls='Opportunity'}
+  const plan=TR(cyc==='yearly'?'Kiteo, yearly':'Kiteo, monthly',cyc==='yearly'?'Kiteo، سنوي':'Kiteo، شهري')+(b.sale==='eoy2026'?TR(' (end-of-year price)',' (سعر نهاية العام)'):'');
+  const price=amt==null?'':free?(off.forever?TR('Free with your code','مجاني بالكود'):TR(`Free this period, then ${money(amt)} ${per}`,`مجاني هذه الفترة، ثم ${money(amt)} ${per}`))
+    :off&&off.pct?`${money(Math.round(amt*(100-off.pct))/100)} ${per} `+TR(`(${off.pct}% off${off.forever?'':' this period'})`,`(خصم ${off.pct}%${off.forever?'':' لهذه الفترة'})`):`${money(amt)} ${per}`;
+  const renew=b.renews?(b.cancelAtEnd?TR(`Ends on ${date(b.renews)}`,`ينتهي في ${date(b.renews)}`):free&&off.forever?TR(`Renews on ${date(b.renews)} at no charge`,`يتجدد في ${date(b.renews)} دون رسوم`):TR(`Renews on ${date(b.renews)}`,`يتجدد في ${date(b.renews)}`)):'';
+  return {on,status,cls,plan,price,renew,email:u&&u.email}}
+function kSubCard(u){const i=kSubInfo(u),row=(k,v)=>v?`<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line,#e6e9f2)"><span class="muted small">${k}</span><b class="small" style="text-align:end">${esc(v)}</b></div>`:'';
+  return `<div class="mcard"><div class="mhead2"><b>${TR('Subscription','الاشتراك')}</b><span class="pill ${i.cls}">${esc(i.status)}</span></div>
+    ${i.on?`<div>${row(TR('Plan','الباقة'),i.plan)}${row(TR('Price','السعر'),i.price)}${row(TR('Next billing','الفوترة القادمة'),i.renew)}${row(TR('Billing email','بريد الفوترة'),i.email)}</div>
+    <p class="muted small" style="margin:0">${TR('Update your card, download invoices or cancel in Stripe’s secure billing page. Sign in there with your billing email.','حدّث بطاقتك أو نزّل الفواتير أو ألغِ الاشتراك من صفحة الفوترة الآمنة في Stripe. سجّل الدخول ببريد الفوترة.')}</p>
+    <div><a class="btn quiet sm" href="${esc(KSTRIPE.portal)}" target="_blank" rel="noopener">${TR('Manage billing','إدارة الفوترة')}</a></div>`
+    :`<p class="muted small" style="margin:0">${TR('You don’t have a Kiteo subscription yet.','ليس لديك اشتراك في Kiteo بعد.')}</p><div><button class="btn sm" type="button" id="acPlans">${TR('See plans','عرض الباقات')}</button></div>`}</div>`}
+// Clear confirmation once the payment is confirmed, before brand setup
+function kSubConfirm(){const u=ST.me&&ST.me.user,i=kSubInfo(u);let d=$('kSubOk');if(d)d.remove();d=document.createElement('dialog');d.id='kSubOk';
+  d.setAttribute('aria-labelledby','kSubOkH');d.style.cssText='border:0;border-radius:20px;padding:0;max-width:460px;width:calc(100% - 32px);box-shadow:0 24px 60px rgba(10,31,92,.3)';
+  const row=(k,v)=>v?`<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #e6e9f2"><span style="color:#5b6480">${k}</span><b style="text-align:end">${esc(v)}</b></div>`:'';
+  d.innerHTML=`<div style="padding:28px 28px 24px;display:flex;flex-direction:column;gap:14px;color:#0a1f5c">
+    <div style="width:52px;height:52px;border-radius:50%;background:#e7f6ee;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1a8a4a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div>
+    <h2 id="kSubOkH" style="margin:0;font-size:24px">${TR('Your subscription is confirmed','تم تأكيد اشتراكك')}</h2>
+    <p style="margin:0;color:#3a4466">${TR('Welcome to Kiteo. A receipt is on its way to your email.','أهلًا بك في Kiteo. الإيصال في طريقه إلى بريدك.')}</p>
+    <div>${row(TR('Plan','الباقة'),i.plan)}${row(TR('Price','السعر'),i.price)}${row(TR('Next billing','الفوترة القادمة'),i.renew)}${row(TR('Account','الحساب'),i.email)}</div>
+    <p style="margin:0;color:#3a4466;font-size:14px">${TR('Next: tell us about your brand so we can run your first AI check.','التالي: أخبرنا عن علامتك لنبدأ فحصك الأول.')}</p>
+    <button class="btn" type="button" id="kSubOkGo" style="justify-content:center">${TR('Set up my brand','إعداد علامتي')}</button></div>`;
+  document.body.appendChild(d);const done=()=>{try{d.close()}catch(e){}d.remove();go('ai')};$('kSubOkGo').onclick=done;d.addEventListener('cancel',e=>{e.preventDefault();done()});
+  try{d.showModal()}catch(e){d.setAttribute('open','')}setTimeout(()=>{try{$('kSubOkGo').focus()}catch(e){}},50)}
+function kPaidThanks(){if(!window.KITEO||!/[?&]paid=1\b/.test(location.search))return;try{const q=new URLSearchParams(location.search),c=q.get('c')==='yearly'?'yearly':'monthly';px('Subscribe',{value:KPRICE[c],currency:KCUR,content_name:'Kiteo '+c})}catch(x){}toast(TR('Confirming your subscription…','جارٍ تأكيد اشتراكك…'),5000);try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}kAwaitAccess()}
 function kPayResume(){let c=null;try{c=sessionStorage.getItem('kpay')}catch(e){}if(!c||!window.KITEO||!(ST.me&&ST.me.user)||!KSTRIPE[c])return;try{sessionStorage.removeItem('kpay')}catch(e){}if(ST.me.user.plan!=='kiteo')location.href=kPayLink(c)}
 function aivPitch(el){
   if(ST.kpaying&&el){el.innerHTML=`<div class="card kwaitpay"><span class="spin" aria-hidden="true"></span><h2>${TR('Payment received','تم استلام الدفع')}</h2><p class="muted">${TR('Unlocking your dashboard. This takes a few seconds…','نفتح لوحتك الآن. يستغرق ذلك ثوانٍ…')}</p></div>`;return}
@@ -5111,7 +5146,9 @@ function renderAcct(){
   if(!API_OK){el.innerHTML=`<div><span class="kicker"><i></i>Early access</span><h2 style="margin-top:10px">Sign in</h2></div><p class="muted">Accounts and the Meta connection work on <b>optiroas.com</b>. Open the live site to sign in.</p>`;return}
   if(!u){renderAuth(el,note);return}
   if(window.KITEO){el.innerHTML=`<div class="mhead2"><div><span class="eyebrow">${TR('Signed in','تم تسجيل الدخول')}</span><h2 style="margin-top:6px">${esc(u.name||TR('My account','حسابي'))}</h2><span class="muted small">${esc(u.email)}</span></div><button class="btn quiet sm" type="button" id="acOut">${TR('Sign out','تسجيل الخروج')}</button></div>${note}
+${kSubCard(u)}
     <div class="mcard"><div class="mhead2"><b>${TR('AI visibility','الظهور في الذكاء الاصطناعي')}</b></div><p class="muted small" style="margin:0">${TR('Your dashboard shows how AI assistants recommend your brand, what they say about you, and what to do next.','تعرض لوحتك كيف ترشّح مساعدات الذكاء الاصطناعي علامتك، وماذا تقول عنك، وما الخطوة التالية.')}</p><div><button class="btn sm" type="button" id="acDash">${TR('Open my dashboard','افتح لوحتي')}</button></div></div>`;
+    {const pl=$('acPlans');if(pl)pl.onclick=()=>go('kpricing')}
     $('acDash').onclick=()=>go('ai');$('acOut').onclick=async()=>{try{await api('/api/auth/logout',{method:'POST'})}catch(e){}await loadMe();renderAcct()};return}
  const m=me.meta||{},A=m.accounts||[];
   el.innerHTML=`<div class="mhead2"><div><span class="eyebrow">Signed in</span><h2 style="margin-top:6px">${esc(u.name||'My account')}</h2><span class="muted small">${esc(u.email)}</span></div><button class="btn quiet sm" type="button" id="acOut">Sign out</button></div>
