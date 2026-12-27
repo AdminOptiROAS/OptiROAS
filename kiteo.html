@@ -1188,6 +1188,8 @@ html[data-brand=kiteo] .fbbtn{background:var(--k-navy);color:#fff;border-color:v
 .ktour .kt-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px}.ktour .kt-row .btn{min-height:40px}
 .ktour .kt-skip{background:none;border:0;color:#4a5b8c;font:inherit;font-size:14px;cursor:pointer;text-decoration:underline;padding:8px 4px}
 .ktour::before{content:"";position:absolute;width:16px;height:16px;background:#fff;transform:rotate(45deg);inset-inline-start:28px}.ktour.below::before{top:-8px}.ktour.above::before{bottom:-8px}
+html.ksub .kbfpill,html.ksub .kbf,html.ksub #kpOffer,html.ksub #kHeroMainN{display:none!important}
+.klab{display:block}.kreq{color:#c0362c;font-weight:700}.kopt{font-weight:500;font-size:12px;color:var(--muted);background:var(--sunk,#f1f3f8);border-radius:999px;padding:1px 8px;margin-inline-start:4px;vertical-align:middle}
 .ktourbtn{background:none;border:0;color:var(--k-blue);font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:underline;padding:8px 4px}
 
 .knext{margin-top:14px;color:var(--k-ice);font-size:15px;max-width:52ch}.knext b{color:var(--k-yel)}
@@ -3336,7 +3338,7 @@ function kPriceInit(){const P=$('kplan');if(!P)return;try{kPriceText()}catch(x){
       B.disabled=true;try{await api('/api/ai/offer',{method:'POST',body:JSON.stringify({email:em,website2:O.website2.value,lang:LANG})});say(TR('Sent. Check your inbox for code KITEO20.','تم الإرسال. تحقّق من بريدك لتجد الكود KITEO20.'));try{px('Lead',{content_name:'Kiteo 20% code'})}catch(x){}track('offer_open')}catch(er){say(er.message,1)}B.disabled=false}}
   if(O)O.hidden=!!sub;
   const S=$('kpState'),Pt=$('kpPortal');const on=sub||!!(ST.me&&(ST.me.user&&ST.me.user.ai));$('kpBuy').hidden=on;$('kpDash').hidden=!on;Pt.hidden=!sub;S.hidden=!sub;kStepsSync();
-  if(sub){Pt.href=KSTRIPE.portal;Pt.rel='noopener';S.textContent=TR('You’re subscribed to Kiteo. Thank you!','أنت مشترك في Kiteo. شكرًا لك!')}}
+  if(sub){Pt.href=KSTRIPE.portal;Pt.rel='noopener';kBillWire(Pt);S.textContent=TR('You’re subscribed to Kiteo. Thank you!','أنت مشترك في Kiteo. شكرًا لك!')}}
 // After sign-up or sign-in from the pricing page, continue to payment
 // Logged-in visitors get "Start my AI check" as the main homepage button: subscribers go to the dashboard (setup first if new),
 // everyone else to Pricing. A line under the buttons says what the next step is.
@@ -3413,9 +3415,13 @@ function kSubInfo(u){const b=(u&&u.billing)||{},on=!!(u&&u.plan==='kiteo'),loc=L
 function kSubCard(u){const i=kSubInfo(u),row=(k,v)=>v?`<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line,#e6e9f2)"><span class="muted small">${k}</span><b class="small" style="text-align:end">${esc(v)}</b></div>`:'';
   return `<div class="mcard"><div class="mhead2"><b>${TR('Subscription','الاشتراك')}</b><span class="pill ${i.cls}">${esc(i.status)}</span></div>
     ${i.on?`<div>${row(TR('Plan','الباقة'),i.plan)}${row(TR('Price','السعر'),i.price)}${row(TR('Next billing','الفوترة القادمة'),i.renew)}${row(TR('Billing email','بريد الفوترة'),i.email)}</div>
-    <p class="muted small" style="margin:0">${TR('Update your card, download invoices or cancel in Stripe’s secure billing page. Sign in there with your billing email.','حدّث بطاقتك أو نزّل الفواتير أو ألغِ الاشتراك من صفحة الفوترة الآمنة في Stripe. سجّل الدخول ببريد الفوترة.')}</p>
-    <div><a class="btn quiet sm" href="${esc(KSTRIPE.portal)}" target="_blank" rel="noopener">${TR('Manage billing','إدارة الفوترة')}</a></div>`
+    <p class="muted small" style="margin:0">${TR('Update your card, download invoices or cancel in Stripe’s secure billing page.','حدّث بطاقتك أو نزّل الفواتير أو ألغِ الاشتراك من صفحة الفوترة الآمنة في Stripe.')}</p>
+    <div><a class="btn quiet sm" href="${esc(KSTRIPE.portal)}" target="_blank" rel="noopener" data-kbill>${TR('Manage billing','إدارة الفوترة')}</a></div>`
     :`<p class="muted small" style="margin:0">${TR('You don’t have a Kiteo subscription yet.','ليس لديك اشتراك في Kiteo بعد.')}</p><div><button class="btn sm" type="button" id="acPlans">${TR('See plans','عرض الباقات')}</button></div>`}</div>`}
+// Manage billing: open the customer's Stripe billing page directly; if that isn't available, Stripe's email sign-in page
+function kBillWire(a){a.onclick=async e=>{e.preventDefault();const t=a.textContent;a.textContent=TR('Opening…','جارٍ الفتح…');a.setAttribute('aria-busy','true');
+  try{const j=await api('/api/stripe/portal',{method:'POST'});if(j&&j.url){location.href=j.url;return}}catch(x){}
+  a.textContent=t;a.removeAttribute('aria-busy');window.open(KSTRIPE.portal,'_blank','noopener')}}
 // Clear confirmation once the payment is confirmed, before brand setup
 function kSubConfirm(){const u=ST.me&&ST.me.user,i=kSubInfo(u);let d=$('kSubOk');if(d)d.remove();d=document.createElement('dialog');d.id='kSubOk';
   d.setAttribute('aria-labelledby','kSubOkH');d.style.cssText='border:0;border-radius:20px;padding:0;max-width:460px;width:calc(100% - 32px);box-shadow:0 24px 60px rgba(10,31,92,.3)';
@@ -3527,7 +3533,7 @@ async function renderAi(){
   el.innerHTML=`<div class="aivhead"><span class="kicker"><i></i>${TR('AI visibility','الظهور في الذكاء الاصطناعي')}</span><h1>${B?esc(B.brand):TR('Set up your brand','أعدّ علامتك')}</h1>
     <p class="muted">${TR('How AI assistants recommend your brand, how many people search for it, and how many visits AI sends you.','كيف توصي مساعدات الذكاء الاصطناعي بعلامتك، وكم شخصًا يبحث عنها، وكم زيارة يرسلها لك الذكاء الاصطناعي.')}${B?` · ${esc(LANG==='ar'?(D.countries.find(c=>c.code===B.country)||{}).ar:(D.countries.find(c=>c.code===B.country)||{}).en)}`:''}</p></div>
     ${stp<3?`<ol class="aivflow">${[[TR('Set up your brand','أعدّ علامتك'),TR('Brand, competitors and the questions your customers ask','العلامة والمنافسون والأسئلة التي يطرحها عملاؤك')],[TR('Run your first check','شغّل فحصك الأول'),TR('We ask ChatGPT, Gemini, Perplexity and Claude','نسأل ChatGPT وGemini وPerplexity وClaude')],[TR('See your results','شاهد نتائجك'),TR('Recommendations, what AI says about you, and next steps','التوصيات، وماذا يقول الذكاء الاصطناعي عنك، والخطوات التالية')]].map(([t,d],i)=>`<li class="${i+1<stp?'done':i+1===stp?'on':''}"><span class="n">${i+1<stp?'✓':i+1}</span><span><b>${t}</b><small>${d}</small></span></li>`).join('')}</ol>`:''}
-    <div class="rtabs aivtabs" role="tablist">${tabs.map(([k,l])=>`<button class="rtab" type="button" role="tab" data-aitab="${k}" aria-selected="${AIV.tab===k}"${!B&&k!=='setup'?' disabled':''}>${l}</button>`).join('')}</div><div id="aivBody"></div>`;
+    <div class="rtabs aivtabs" role="tablist">${tabs.map(([k,l])=>`<button class="rtab" type="button" role="tab" data-aitab="${k}" aria-selected="${AIV.tab===k}"${!B&&k!=='setup'?` disabled title="${TR('Unlocks after you save your brand in Setup','يُفتح بعد حفظ علامتك في الإعداد')}"`:''}>${!B&&k!=='setup'?'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="vertical-align:-1px;margin-inline-end:4px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>':''}${l}</button>`).join('')}</div>${!B?`<p class="muted small" style="margin:8px 0 0">${TR('The other tabs unlock once you save your brand name and at least one customer question below. Your first check then starts, and results appear here in 10 to 20 minutes.','تُفتح التبويبات الأخرى بعد حفظ اسم علامتك وسؤال واحد على الأقل أدناه. يبدأ فحصك الأول عندها، وتظهر النتائج هنا خلال 10 إلى 20 دقيقة.')}</p>`:''}<div id="aivBody"></div>`;
   el.querySelectorAll('[data-aitab]').forEach(b=>b.onclick=()=>{AIV.tab=b.dataset.aitab;renderAi()});
   ({site:aivSite,recs:aivRecs,says:aivSays,places:aivPlaces,reviews:aivReviews,demand:aivDemand,visits:aivVisits,setup:aivSetup})[AIV.tab]($('aivBody'));
   try{kTourAuto(D)}catch(e){}
@@ -3663,36 +3669,37 @@ function aivFileWire(){const f=$('aivFile');if(!f)return;f.onchange=async()=>{co
   const text=await file.text();if(await aivPost('/api/ai/visits',{text,file:file.name}))renderAi()}}
 // Unsaved Setup edits survive any refresh of the page data (account checks, language switch, reload) until saved or discarded
 const aivDraftKey=()=>'kiteo_setup_draft_'+((ST.me&&ST.me.user&&ST.me.user.id)||'');
-function aivDraftGet(){try{return JSON.parse(sessionStorage.getItem(aivDraftKey())||'null')}catch(e){return null}}
-function aivDraftClear(){try{sessionStorage.removeItem(aivDraftKey())}catch(e){}}
+function aivDraftGet(){try{const d=JSON.parse(localStorage.getItem(aivDraftKey())||'null');return d&&Date.now()-d.at<30*864e5?d:null}catch(e){return null}}
+function aivDraftClear(){try{localStorage.removeItem(aivDraftKey())}catch(e){}}
 function aivDraftWire(F){const fields=()=>[...F.elements].filter(x=>x.name&&/^(INPUT|TEXTAREA|SELECT)$/.test(x.tagName)&&x.type!=='submit'&&x.type!=='button');
   const base={};fields().forEach(x=>base[x.name]=x.value);
   const d=aivDraftGet();if(d&&d.v)fields().forEach(x=>{if(Object.prototype.hasOwnProperty.call(d.v,x.name))x.value=d.v[x.name]});
   const bar=document.createElement('p');bar.className='aivpre small';bar.style.cssText='display:flex;gap:10px;align-items:center;flex-wrap:wrap';
-  bar.innerHTML=`<span>${TR('You have unsaved changes. They stay here until you save or discard them.','لديك تغييرات غير محفوظة. تبقى هنا حتى تحفظها أو تتجاهلها.')}</span><button type="button" class="linkbtn" data-discard>${TR('Discard changes','تجاهل التغييرات')}</button>`;
+  bar.innerHTML=`<span>${TR('Draft saved on this device. Press Save to run your check, or discard the draft.','حُفظت مسودتك على هذا الجهاز. اضغط حفظ لتشغيل فحصك، أو تجاهل المسودة.')}</span><button type="button" class="linkbtn" data-discard>${TR('Discard draft','تجاهل المسودة')}</button>`;
   F.insertBefore(bar,F.firstChild);
   const sync=()=>{const v={};let dirty=false;fields().forEach(x=>{v[x.name]=x.value;if(x.value!==base[x.name])dirty=true});
-    try{if(dirty)sessionStorage.setItem(aivDraftKey(),JSON.stringify({v,at:Date.now()}));else aivDraftClear()}catch(e){}bar.style.display=dirty?'flex':'none'};
+    try{if(dirty)localStorage.setItem(aivDraftKey(),JSON.stringify({v,at:Date.now()}));else aivDraftClear()}catch(e){}bar.style.display=dirty?'flex':'none'};
   sync();F.addEventListener('input',sync);F.addEventListener('change',sync);F.addEventListener('click',()=>setTimeout(sync,0));
   bar.querySelector('[data-discard]').onclick=()=>{aivDraftClear();fields().forEach(x=>x.value=base[x.name]);bar.style.display='none'}}
 function aivSetup(el){
   const D=AIV.d,B0=(D.report&&D.report.brand)||{},P=(!B0.brand&&D.prefill)||{},B=B0.brand?B0:{...B0,brand:P.brand||'',website:P.website||'',country:P.country||B0.country},C=B.competitors||[];
   const ps=D.prompts.map(p=>p.text);
   el.innerHTML=`<form class="card aivform" id="aivForm" novalidate>
+    <p class="muted small" style="margin:0 0 6px">${TR('Fields marked * are required: your brand name and at least one customer question. Everything else is optional, but competitors and a website make your results more useful.','الحقول المعلّمة بـ * مطلوبة: اسم علامتك وسؤال واحد على الأقل من أسئلة العملاء. الباقي اختياري، لكن المنافسين والموقع يجعلون نتائجك أدق.')}</p>
     ${!B0.brand&&(P.brand||P.website)?`<p class="aivpre small">${TR('We filled in what you already told us. Check it, add your competitors and questions, then save.','عبّأنا ما أخبرتنا به مسبقًا. راجعه، وأضف منافسيك وأسئلتك، ثم احفظ.')}</p>`:''}
-    <div class="g2"><label>${TR('Brand name','اسم العلامة')}<input name="brand" required maxlength="80" value="${esc(B.brand||'')}" dir="auto" placeholder="${TR('e.g. Al Ezz Oud','مثال: العز عود')}"></label>
-      <label>${TR('Other spellings (comma-separated)','تهجئات أخرى (مفصولة بفواصل)')}<input name="aliases" value="${esc((B.aliases||[]).join(', '))}" dir="auto" placeholder="العز عود, Al Ezz Oud, Alezz"></label>
-      <label>${TR('Website','الموقع الإلكتروني')}<input name="website" value="${esc(B.website||'')}" placeholder="alezzoud.com"></label>
+    <div class="g2"><label><span class="klab">${TR('Brand name','اسم العلامة')} <span class="kreq" aria-hidden="true">*</span></span><input name="brand" required maxlength="80" value="${esc(B.brand||'')}" dir="auto" placeholder="${TR('e.g. Al Ezz Oud','مثال: العز عود')}"></label>
+      <label><span class="klab">${TR('Other spellings (comma-separated)','تهجئات أخرى (مفصولة بفواصل)')} <span class="kopt">${TR('optional','اختياري')}</span></span><input name="aliases" value="${esc((B.aliases||[]).join(', '))}" dir="auto" placeholder="العز عود, Al Ezz Oud, Alezz"></label>
+      <label><span class="klab">${TR('Website','الموقع الإلكتروني')} <span class="kopt">${TR('recommended','موصى به')}</span></span><input name="website" value="${esc(B.website||'')}" placeholder="alezzoud.com"></label>
       <label>${TR('Country','البلد')}<select name="country">${D.countries.map(c=>`<option value="${c.code}"${(B.country||'SA')===c.code?' selected':''}>${esc(LANG==='ar'?c.ar:c.en)}</option>`).join('')}</select></label></div>
-    <h3>${TR('Competitors (up to 5)','المنافسون (حتى 5)')}</h3>
+    <h3>${TR('Competitors (up to 5)','المنافسون (حتى 5)')} <span class="kopt">${TR('recommended','موصى به')}</span></h3>
     ${[0,1,2,3,4].map(i=>`<div class="g2"><label>${TR(`Competitor ${i+1}`,`المنافس ${i+1}`)}<input name="c${i}" value="${esc((C[i]||{}).name||'')}" dir="auto"></label><label>${TR('Other spellings','تهجئات أخرى')}<input name="ca${i}" value="${esc(((C[i]||{}).aliases||[]).join(', '))}" dir="auto"></label></div>`).join('')}
-    <h3>${TR('Questions shoppers ask AI','أسئلة يطرحها المتسوقون على الذكاء الاصطناعي')}</h3>
+    <h3>${TR('Questions shoppers ask AI','أسئلة يطرحها المتسوقون على الذكاء الاصطناعي')} <span class="kreq" aria-hidden="true">*</span></h3>
     <p class="muted small">${TR('One per line, in Arabic or English. Write them the way a shopper would, without your brand name in most of them.','سؤال في كل سطر، بالعربية أو الإنجليزية. اكتبها كما يكتبها المتسوق، ومعظمها دون اسم علامتك.')}</p>
-    <div class="g2"><label>${TR('Product category (English)','فئة المنتج (بالإنجليزية)')}<input id="aivCatEn" name="category_en" placeholder="oud perfume" value="${esc(B.category_en||'')}"></label><label>${TR('Product category (Arabic)','فئة المنتج (بالعربية)')}<input id="aivCatAr" name="category_ar" dir="rtl" placeholder="عطر عود" value="${esc(B.category_ar||'')}"></label></div>
+    <div class="g2"><label><span class="klab">${TR('Product category (English)','فئة المنتج (بالإنجليزية)')} <span class="kopt">${TR('optional','اختياري')}</span></span><input id="aivCatEn" name="category_en" placeholder="oud perfume" value="${esc(B.category_en||'')}"></label><label><span class="klab">${TR('Product category (Arabic)','فئة المنتج (بالعربية)')} <span class="kopt">${TR('optional','اختياري')}</span></span><input id="aivCatAr" name="category_ar" dir="rtl" placeholder="عطر عود" value="${esc(B.category_ar||'')}"></label></div>
     <button type="button" class="btn quiet sm" id="aivSuggest">${TR('Suggest questions','اقترح أسئلة')}</button>
-    <textarea name="prompts" rows="10" dir="auto" placeholder="أفضل محل عود في الرياض&#10;best oud perfume gift under 500 riyals">${esc(ps.join('\n'))}</textarea>
+    <textarea name="prompts" required aria-required="true" rows="10" dir="auto" placeholder="أفضل محل عود في الرياض&#10;best oud perfume gift under 500 riyals">${esc(ps.join('\n'))}</textarea>
     ${aivSeasons(B)}
-    <h3>${TR('Keywords for search demand','كلمات مفتاحية لقياس الطلب')}</h3>
+    <h3>${TR('Keywords for search demand','كلمات مفتاحية لقياس الطلب')} <span class="kopt">${TR('optional','اختياري')}</span></h3>
     <p class="muted small">${TR('One per line. Leave empty to use your brand name and its spellings.','كلمة في كل سطر. اتركها فارغة لاستخدام اسم علامتك وتهجئاتها.')}</p>
     <textarea name="keywords" rows="5" dir="auto">${esc((B.keywords||[]).join('\n'))}</textarea>
     <div class="row"><button class="btn" type="submit">${B0.brand?TR('Save','حفظ'):TR('Save and run my first check','احفظ وشغّل فحصي الأول')}</button>${B0.brand?'':`<span class="muted small">${TR('Your first check starts as soon as you save.','يبدأ فحصك الأول فور الحفظ.')}</span>`}${window.KITEO?`<button type="button" class="ktourbtn" onclick="kTour('setup',true)">${TR('Show me the steps','أرني الخطوات')}</button>`:''}</div></form>`;
@@ -5064,7 +5071,7 @@ const PERSON_SVG=`<span class="ico-person">${$('avatarTxt').innerHTML}</span><sp
 function syncAcctBtn(){try{$('dzMeta').hidden=!canConn()}catch(e){}
   const u=ST.me&&ST.me.user;
   document.body.classList.toggle('ws',wsUser());document.body.classList.toggle('aiok',!!(API_OK&&ST.me&&ST.me.user&&ST.me.user.ai));
-  {const c=document.querySelector('nav.top .navcta');if(c){if(window.KITEO){c.textContent=TR('Free AI report','تقرير مجاني');c.setAttribute('href','#book')}else c.textContent=wsUser()?TR('New audit','تدقيق جديد'):TR('Start free','ابدأ مجانًا')}}
+  {const c=document.querySelector('nav.top .navcta');if(c){if(window.KITEO){const sub=!!(u&&(u.plan==='kiteo'||u.ai));c.textContent=sub?TR('My account','حسابي'):TR('Free AI report','تقرير مجاني');c.setAttribute('href',sub?'#account':'#book');document.documentElement.classList.toggle('ksub',sub)}else c.textContent=wsUser()?TR('New audit','تدقيق جديد'):TR('Start free','ابدأ مجانًا')}}
   $('avatarTxt').innerHTML=u?esc(initials(u.name||u.email)):PERSON_SVG;
   $('acctBtn').classList.toggle('in',!!u);$('signInBtn').hidden=!!u;
   {const d=$('navDash');if(d)d.classList.toggle('kout',!(window.KITEO&&u))}
@@ -5173,7 +5180,7 @@ function renderAcct(){
   if(window.KITEO){el.innerHTML=`<div class="mhead2"><div><span class="eyebrow">${TR('Signed in','تم تسجيل الدخول')}</span><h2 style="margin-top:6px">${esc(u.name||TR('My account','حسابي'))}</h2><span class="muted small">${esc(u.email)}</span></div><button class="btn quiet sm" type="button" id="acOut">${TR('Sign out','تسجيل الخروج')}</button></div>${note}
 ${kSubCard(u)}
     <div class="mcard"><div class="mhead2"><b>${TR('AI visibility','الظهور في الذكاء الاصطناعي')}</b></div><p class="muted small" style="margin:0">${TR('Your dashboard shows how AI assistants recommend your brand, what they say about you, and what to do next.','تعرض لوحتك كيف ترشّح مساعدات الذكاء الاصطناعي علامتك، وماذا تقول عنك، وما الخطوة التالية.')}</p><div><button class="btn sm" type="button" id="acDash">${TR('Open my dashboard','افتح لوحتي')}</button></div></div>`;
-    {const pl=$('acPlans');if(pl)pl.onclick=()=>go('kpricing')}
+    {const pl=$('acPlans');if(pl)pl.onclick=()=>go('kpricing');el.querySelectorAll('[data-kbill]').forEach(kBillWire)}
     $('acDash').onclick=()=>go('ai');$('acOut').onclick=async()=>{try{await api('/api/auth/logout',{method:'POST'})}catch(e){}await loadMe();renderAcct()};return}
  const m=me.meta||{},A=m.accounts||[];
   el.innerHTML=`<div class="mhead2"><div><span class="eyebrow">Signed in</span><h2 style="margin-top:6px">${esc(u.name||'My account')}</h2><span class="muted small">${esc(u.email)}</span></div><button class="btn quiet sm" type="button" id="acOut">Sign out</button></div>
