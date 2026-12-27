@@ -1178,6 +1178,7 @@ html[data-brand=kiteo] .ctaband .btn.light{background:var(--k-yel);border-color:
 @media (max-width:760px){.kplan{grid-template-columns:1fr}.kplan-top,.kpfeat{padding:24px}.kpr b{font-size:38px}}
 @media (max-width:860px){html[data-brand=kiteo] nav.top .links a.kdesk{display:none}}
 html.kbf-over .kbfonly{display:none!important}
+html:not(.ksale-on) .ksaleonly{display:none!important}
 html[data-brand=kiteo] .fbbtn{background:var(--k-navy);color:#fff;border-color:var(--k-navy)}html[data-brand=kiteo] .fbbtn svg{color:var(--k-yel)}
 @media(max-width:720px){html[data-brand=kiteo] .fbw:not(.open){display:block;bottom:78px;inset-inline-end:12px}}
 /* Kiteo guided tour (step pop-ups) */
@@ -1261,7 +1262,7 @@ html[data-brand=kiteo] #kup{display:none!important}
 <div class="page" data-page="khome" hidden>
 <header class="khero2" id="k-top"><div class="wrap">
   <div>
-    <a class="kbfpill kbfonly" href="#kpricing">Black Friday · 33% off <span aria-hidden="true">→</span></a>
+    <a class="kbfpill kbfonly" href="#kpricing">Black Friday · 33% off <span aria-hidden="true">→</span></a><a class="kbfpill ksaleonly" href="#kpricing">End-of-year sale · SAR 99 a month <span aria-hidden="true">→</span></a>
     <span class="kicker"><i></i>AI visibility for brands in Saudi Arabia and the GCC</span>
     <h1>See when AI <em>recommends</em> your brand, and what to improve.</h1>
     <p class="lede">Shoppers now ask AI what to buy. Kiteo checks ChatGPT, Gemini, Perplexity and Claude every week, shows where you’re recommended and who ranks above you, and tells you what to improve.</p>
@@ -1509,7 +1510,7 @@ html[data-brand=kiteo] #kup{display:none!important}
 <div class="page" data-page="kpricing" hidden>
 <section class="kprice"><div class="wrap">
   <div class="kphead">
-    <span class="kbf kbfonly">Black Friday price · ends 10 December 2026</span>
+    <span class="kbf kbfonly">Black Friday price · ends 10 December 2026</span><span class="kbf ksaleonly">End-of-year sale · ends 7 January 2027</span>
     <h1>One plan. Everything Kiteo does.</h1>
   </div>
   <ol class="ksteps" id="kSteps" aria-label="How to get started">
@@ -1519,7 +1520,7 @@ html[data-brand=kiteo] #kup{display:none!important}
   </ol>
   <div class="kcycle" role="group" aria-label="Billing period">
     <button type="button" data-c="monthly" aria-pressed="true">Monthly</button>
-    <button type="button" data-c="yearly" aria-pressed="false">Yearly <span class="ksave">save 15%</span></button>
+    <button type="button" data-c="yearly" aria-pressed="false">Yearly <span class="ksave" id="kpSave">save 15%</span></button>
   </div>
   <article class="kplan" id="kplan" data-cycle="monthly">
     <div class="kplan-top">
@@ -1528,6 +1529,8 @@ html[data-brand=kiteo] #kup{display:none!important}
       <div class="kpr y"><b class="num" dir="ltr" id="kpAmtY">AED 4,845</b><span>per year</span></div>
       <p class="kpreg m kbfonly">Black Friday price. Regular price AED 709 a month.</p>
       <p class="kpreg y kbfonly">Black Friday price. Regular price AED 7,232 a year.</p>
+      <p class="kpreg m ksaleonly">End-of-year sale price, yours to keep. Regular price AED 475 a month.</p>
+      <p class="kpreg y ksaleonly">End-of-year sale price, yours to keep. Regular price AED 4,845 a year.</p>
       <a class="btn lg kbtn-y kpbuy" id="kpBuy" href="#kpricing">Subscribe now</a>
       <a class="btn lg kbtn-y kpbuy" id="kpDash" href="#ai" hidden>Open my dashboard</a>
       <p class="kpbill m" id="kpBillM"><b>AED 475 billed monthly, before tax.</b><span>Renews each month at AED 475 until you cancel. Cancel anytime.</span></p>
@@ -3307,10 +3310,18 @@ const KBF_END=Date.parse('2026-12-11T00:00:00+04:00');if(Date.now()>=KBF_END)doc
 // After the offer: if regular-price payment links are set here, the page and checkout switch together. Until then both stay at the prices above.
 const KSTRIPE_REG={monthly:'',yearly:''},KPRICE_REG={monthly:709,yearly:7232};
 if(Date.now()>=KBF_END&&KSTRIPE_REG.monthly&&KSTRIPE_REG.yearly){KSTRIPE.monthly=KSTRIPE_REG.monthly;KSTRIPE.yearly=KSTRIPE_REG.yearly;KPRICE.monthly=KPRICE_REG.monthly;KPRICE.yearly=KPRICE_REG.yearly}
+// End-of-year sale: SAR 99 a month / SAR 999 a year until 7 Jan 2027 (Dubai time); buyers keep the price on renewal.
+// The page and checkout switch together, and only once both sale payment links are set here.
+let KCUR='AED';
+const KSALE={end:Date.parse('2027-01-08T00:00:00+04:00'),cur:'SAR',monthly:99,yearly:999,links:{monthly:'',yearly:''}};
+if(Date.now()<KSALE.end&&KSALE.links.monthly&&KSALE.links.yearly){document.documentElement.classList.add('ksale-on');KSTRIPE.monthly=KSALE.links.monthly;KSTRIPE.yearly=KSALE.links.yearly;KPRICE.monthly=KSALE.monthly;KPRICE.yearly=KSALE.yearly;KCUR=KSALE.cur}
 function kPriceText(){const m=KPRICE.monthly,y=KPRICE.yearly,f=n=>n.toLocaleString('en-US'),sv=Math.round((1-y/(m*12))*100),set=(id,h)=>{const e=$(id);if(e&&!e._en&&!e._enHTML)e.innerHTML=h};
-  if(m===475)return;set('kpAmtM','AED '+f(m));set('kpAmtY','AED '+f(y));
-  set('kpBillM',`<b>${TR(`AED ${f(m)} billed monthly, before tax.`,`${f(m)} درهم تُدفع شهريًا، قبل الضريبة.`)}</b><span>${TR(`Renews each month at AED ${f(m)} until you cancel. Cancel anytime.`,`يتجدد كل شهر بـ ${f(m)} درهم حتى تلغي. يمكنك الإلغاء في أي وقت.`)}</span>`);
-  set('kpBillY',`<b>${TR(`AED ${f(y)} billed annually, before tax.`,`${f(y)} درهم تُدفع سنويًا، قبل الضريبة.`)}</b><span>${TR(`${sv}% less than paying monthly for 12 months (12 × AED ${f(m)} = AED ${f(m*12)}). Renews each year at AED ${f(y)} until you cancel.`,`أقل بـ ${sv}% من الدفع الشهري لمدة 12 شهرًا (12 × ${f(m)} = ${f(m*12)} درهم). يتجدد كل سنة بـ ${f(y)} درهم حتى تلغي.`)}</span>`)}
+  if(m===475&&KCUR==='AED')return;const C=KCUR,CA=C==='SAR'?'ريال':'درهم',sale=document.documentElement.classList.contains('ksale-on');
+  set('kpAmtM',C+' '+f(m));set('kpAmtY',C+' '+f(y));const sb=$('kpSave');if(sb)sb.textContent=TR(`save ${sv}%`,`وفّر ${sv}%`);
+  const renM=sale?TR(`Renews at ${C} ${f(m)} a month for as long as you stay subscribed. Cancel anytime.`,`يتجدد بـ ${f(m)} ${CA} شهريًا طوال فترة اشتراكك. يمكنك الإلغاء في أي وقت.`):TR(`Renews each month at ${C} ${f(m)} until you cancel. Cancel anytime.`,`يتجدد كل شهر بـ ${f(m)} ${CA} حتى تلغي. يمكنك الإلغاء في أي وقت.`);
+  const renY=sale?TR(`Renews at ${C} ${f(y)} a year for as long as you stay subscribed.`,`يتجدد بـ ${f(y)} ${CA} سنويًا طوال فترة اشتراكك.`):TR(`Renews each year at ${C} ${f(y)} until you cancel.`,`يتجدد كل سنة بـ ${f(y)} ${CA} حتى تلغي.`);
+  set('kpBillM',`<b>${TR(`${C} ${f(m)} billed monthly, before tax.`,`${f(m)} ${CA} تُدفع شهريًا، قبل الضريبة.`)}</b><span>${renM}</span>`);
+  set('kpBillY',`<b>${TR(`${C} ${f(y)} billed annually, before tax.`,`${f(y)} ${CA} تُدفع سنويًا، قبل الضريبة.`)}</b><span>${TR(`${sv}% less than paying monthly for 12 months (12 × ${C} ${f(m)} = ${C} ${f(m*12)}).`,`أقل بـ ${sv}% من الدفع الشهري لمدة 12 شهرًا (12 × ${f(m)} = ${f(m*12)} ${CA}).`)} ${renY}</span>`)}
 const kPayLink=c=>{const b=KSTRIPE[c]||'',u=ST.me&&ST.me.user;return b&&u?`${b}?client_reference_id=${encodeURIComponent(u.id)}&prefilled_email=${encodeURIComponent(u.email)}`:b};
 function kPriceInit(){const P=$('kplan');if(!P)return;try{kPriceText()}catch(x){}const u=ST.me&&ST.me.user,sub=u&&u.plan==='kiteo';
   const set=c=>{P.dataset.cycle=c;document.querySelectorAll('.kcycle button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===c)))};
@@ -4935,6 +4946,7 @@ const I18P=[
  [/^Meta: (.+)$/,'Meta: $1'],[/^Google Ads: (.+)$/,'Google Ads: $1'],
  [/^(\d+) files?$/,'$1 ملفات']
 ];
+Object.assign(I18N.txt,{"End-of-year sale · SAR 99 a month":"تخفيضات نهاية العام · 99 ريال شهريًا","End-of-year sale · ends 7 January 2027":"تخفيضات نهاية العام · تنتهي 7 يناير 2027","End-of-year sale price, yours to keep. Regular price AED 475 a month.":"سعر تخفيضات نهاية العام، يبقى لك عند التجديد. السعر المعتاد 475 درهم شهريًا.","End-of-year sale price, yours to keep. Regular price AED 4,845 a year.":"سعر تخفيضات نهاية العام، يبقى لك عند التجديد. السعر المعتاد 4,845 درهم سنويًا."});
 Object.assign(I18N.txt,{"Request a free AI visibility report": "اطلب تقرير ظهورك المجاني", "Free. We email your report within one working day.": "مجاني. نرسل تقريرك بالبريد خلال يوم عمل واحد.", "Check my website": "افحص موقعي", "Free and instant. Needs your website and email.": "مجاني وفوري. يحتاج موقعك وبريدك الإلكتروني.", "Shoppers now ask AI what to buy. Kiteo checks ChatGPT, Gemini, Perplexity and Claude every week, shows where you’re recommended and who ranks above you, and tells you what to improve.": "المتسوقون صاروا يسألون الذكاء الاصطناعي ماذا يشترون. يفحص Kiteo كل أسبوع ChatGPT وGemini وPerplexity وClaude، ويوضح أين يُرشَّح نشاطك ومن يسبقك، وما الذي تحسّنه.", "A shopper asks ChatGPT": "متسوّق يسأل ChatGPT", "Example": "مثال", "Your brand ranked #3": "علامتك في المرتبة 3", "for “Best oud perfume in Riyadh”, after Competitors A and B": "في سؤال «أفضل عطر عود في الرياض»، بعد المنافسَين أ وب", "Why you’re not #1": "لماذا لست الأول", "ChatGPT cites two Riyadh gift guides that list Competitors A and B. Neither mentions you.": "يستشهد ChatGPT بدليلَي هدايا في الرياض يذكران المنافسَين أ وب، ولا يذكرك أيٌّ منهما.", "What to do": "ماذا تفعل", "Get listed in those two guides with your prices and branch addresses.": "احرص على الظهور في هذين الدليلين بأسعارك وعناوين فروعك.", "See a sample report": "شاهد تقريرًا نموذجيًا", "Free AI report": "تقرير مجاني", "Request a free AI visibility report. We email it within one working day.": "اطلب تقرير ظهورك المجاني. نرسله بالبريد خلال يوم عمل واحد.", "Black Friday price · ends 10 December 2026": "سعر الجمعة البيضاء · ينتهي 10 ديسمبر 2026", "Black Friday price. Regular price AED 709 a month.": "سعر الجمعة البيضاء. السعر المعتاد 709 درهم شهريًا.", "Black Friday price. Regular price AED 7,232 a year.": "سعر الجمعة البيضاء. السعر المعتاد 7,232 درهم سنويًا.", "AED 475 billed monthly, before tax.": "475 درهم تُدفع شهريًا، قبل الضريبة.", "Renews each month at AED 475 until you cancel. Cancel anytime.": "يتجدد كل شهر بـ 475 درهم حتى تلغي. يمكنك الإلغاء في أي وقت.", "AED 4,845 billed annually, before tax.": "4,845 درهم تُدفع سنويًا، قبل الضريبة.", "15% less than paying monthly for 12 months (12 × AED 475 = AED 5,700). Renews each year at AED 4,845 until you cancel.": "أقل بـ 15% من الدفع الشهري لمدة 12 شهرًا (12 × 475 = 5,700 درهم). يتجدد كل سنة بـ 4,845 درهم حتى تلغي.", "What’s new in AI": "جديد الذكاء الاصطناعي", "Send feedback": "أرسل ملاحظاتك"});I18N.unit=I18N.unit||{};Object.assign(I18N.unit,{"See when AI <em>recommends</em> your brand, and what to improve.": "اعرف متى <em>يرشّح</em> الذكاء الاصطناعي علامتك، وما الذي تحسّنه.", "See a sample report <span aria-hidden=\"true\">→</span>": "شاهد تقريرًا نموذجيًا <span aria-hidden=\"true\">←</span>"});
 const I18_SKIP='#report,script,style,.notr,textarea,input';
 const i18norm=s=>String(s).replace(/\s+/g,' ').trim();
