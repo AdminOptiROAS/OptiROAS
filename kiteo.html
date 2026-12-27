@@ -3343,30 +3343,41 @@ function kPriceInit(){const P=$('kplan');if(!P)return;try{kPriceText()}catch(x){
 // ---------- Kiteo guided tour: small pop-ups that walk a first-time user through setup, then through their first results ----------
 // Shown once per browser (localStorage k_tour_setup / k_tour_results); "Show me the steps" on the Setup tab replays it.
 const KTOUR={setup:[
-  ['[name="brand"]','Your brand','Type your brand name the way customers know it, then your website.'],
-  ['[name="country"]','Where you sell','Choose the country where most of your customers are.'],
-  ['[name="c0"]','Your competitors','Add up to 5 brands customers compare you with. Not sure? Add the 2 or 3 you hear about most.'],
-  ['[name="prompts"]','Customer questions','These are the questions a shopper would ask ChatGPT, one per line, in Arabic or English. Tap “Suggest questions” and we’ll write them for you.'],
+  ['#aivForm [name="brand"]','Your brand','Type your brand name the way customers know it, then your website.'],
+  ['#aivForm [name="country"]','Where you sell','Choose the country where most of your customers are.'],
+  ['#aivForm [name="c0"]','Your competitors','Add up to 5 brands customers compare you with. Not sure? Add the 2 or 3 you hear about most.'],
+  ['#aivForm [name="prompts"]','Customer questions','These are the questions a shopper would ask ChatGPT, one per line, in Arabic or English. Tap “Suggest questions” and we’ll write them for you.'],
   ['#aivForm [type="submit"]','Save and run your first check','Your first check starts straight away. Results are usually ready in 10 to 20 minutes, so you can leave this page and come back.']],
  results:[
   ['[data-aitab="recs"]','Your results are here','Start with the action plan at the top. It lists what to do first to get recommended more often.'],
   ['[data-aitab="says"]','Check what AI says about you','Mark each fact Correct or Wrong. Wrong ones become fixes, with where to fix them.'],
   ['#fbOpen','Tell us what you think','Anything confusing or missing? Tap Feedback any time. It goes straight to our team.']]};
-function kTour(name,force){if(!window.KITEO)return;const K='k_tour_'+name;try{if(!force&&localStorage.getItem(K))return}catch(e){}
-  const steps=KTOUR[name].filter(st=>document.querySelector(st[0]));if(!steps.length)return;let i=0,box=null,hi=null;
-  const done=()=>{try{localStorage.setItem(K,'1')}catch(e){}if(hi)hi.classList.remove('ktour-hi');if(box)box.remove();removeEventListener('resize',place);removeEventListener('scroll',place,true)};
-  function place(){if(!box||!hi)return;const r=hi.getBoundingClientRect(),bw=box.offsetWidth,bh=box.offsetHeight,sx=scrollX,sy=scrollY;
-    let left=Math.max(12,Math.min(r.left+sx,sx+innerWidth-bw-12));const below=r.bottom+bh+16<innerHeight||r.top<bh+16;
-    box.classList.toggle('below',below);box.classList.toggle('above',!below);box.style.left=left+'px';box.style.top=(below?r.bottom+sy+14:r.top+sy-bh-14)+'px'}
-  function show(){if(hi)hi.classList.remove('ktour-hi');const [sel,t,d]=steps[i];hi=document.querySelector(sel);if(!hi){done();return}
-    hi.classList.add('ktour-hi');hi.scrollIntoView({block:'center',behavior:'smooth'});
-    if(!box){box=document.createElement('div');box.className='ktour';box.setAttribute('role','dialog');box.setAttribute('aria-live','polite');document.body.appendChild(box)}
-    box.innerHTML=`<div class="kt-step">${TR(`Step ${i+1} of ${steps.length}`,`الخطوة ${i+1} من ${steps.length}`)}</div><h4></h4><p></p>
-      <div class="kt-row"><button type="button" class="kt-skip">${i?TR('Back','رجوع'):TR('Skip','تخطَّ')}</button><button type="button" class="btn sm kbtn-y">${i<steps.length-1?TR('Next','التالي'):TR('Got it','فهمت')}</button></div>`;
-    box.querySelector('h4').textContent=t;box.querySelector('p').textContent=d;
-    box.querySelector('.kt-skip').onclick=()=>{if(i){i--;show()}else done()};box.querySelector('.kbtn-y').onclick=()=>{if(i<steps.length-1){i++;show()}else done()};
-    setTimeout(place,350);place()}
-  addEventListener('resize',place);addEventListener('scroll',place,true);show()}
+// One tour at a time: a re-render of the page never starts a second copy, Skip closes the whole tour, and each step re-finds its field so it stays next to it.
+let KT=null;
+function kTourClose(){if(!KT)return;const t=KT;KT=null;try{const h=document.querySelector('.ktour-hi');if(h)h.classList.remove('ktour-hi')}catch(e){}document.querySelectorAll('.ktour').forEach(b=>b.remove());removeEventListener('resize',t.place);removeEventListener('scroll',t.place,true);clearInterval(t.iv)}
+function kTour(name,force){if(!window.KITEO)return;const K='k_tour_'+name;
+  if(KT){if(KT.name===name&&!force)return;kTourClose()}
+  try{if(!force&&localStorage.getItem(K))return;localStorage.setItem(K,'1')}catch(e){}
+  const steps=KTOUR[name].filter(st=>document.querySelector(st[0]));if(!steps.length)return;
+  const T=KT={name,i:0,box:null};
+  const target=()=>document.querySelector(steps[T.i][0]);
+  T.place=()=>{if(KT!==T||!T.box)return;const hi=target();if(!hi){kTourClose();return}
+    if(!hi.classList.contains('ktour-hi')){document.querySelectorAll('.ktour-hi').forEach(x=>x.classList.remove('ktour-hi'));hi.classList.add('ktour-hi')}
+    const r=hi.getBoundingClientRect();if(!r.width&&!r.height)return;const bw=T.box.offsetWidth,bh=T.box.offsetHeight,sx=scrollX,sy=scrollY;
+    const left=Math.max(sx+12,Math.min(r.left+sx,sx+innerWidth-bw-12)),below=r.bottom+bh+16<innerHeight||r.top<bh+16;
+    T.box.classList.toggle('below',below);T.box.classList.toggle('above',!below);T.box.style.left=left+'px';T.box.style.top=(below?r.bottom+sy+14:r.top+sy-bh-14)+'px';T.box.style.visibility=''};
+  const show=()=>{if(KT!==T)return;const hi=target();if(!hi){kTourClose();return}
+    document.querySelectorAll('.ktour-hi').forEach(x=>x.classList.remove('ktour-hi'));hi.classList.add('ktour-hi');hi.scrollIntoView({block:'center',behavior:'smooth'});
+    if(!T.box){document.querySelectorAll('.ktour').forEach(b=>b.remove());T.box=document.createElement('div');T.box.className='ktour';T.box.setAttribute('role','dialog');T.box.setAttribute('aria-live','polite');T.box.style.visibility='hidden';document.body.appendChild(T.box)}
+    const last=T.i===steps.length-1;
+    T.box.innerHTML=`<div class="kt-step">${TR(`Step ${T.i+1} of ${steps.length}`,`الخطوة ${T.i+1} من ${steps.length}`)}</div><h4></h4><p></p>
+      <div class="kt-row"><span style="display:flex;gap:4px">${T.i?`<button type="button" class="kt-skip" data-kt="back">${TR('Back','رجوع')}</button>`:''}<button type="button" class="kt-skip" data-kt="skip">${TR('Skip tour','تخطَّ الجولة')}</button></span><button type="button" class="btn sm kbtn-y" data-kt="next">${last?TR('Got it','فهمت'):TR('Next','التالي')}</button></div>`;
+    T.box.querySelector('h4').textContent=steps[T.i][1];T.box.querySelector('p').textContent=steps[T.i][2];
+    T.box.querySelector('[data-kt=skip]').onclick=kTourClose;
+    const bk=T.box.querySelector('[data-kt=back]');if(bk)bk.onclick=()=>{T.i--;show()};
+    T.box.querySelector('[data-kt=next]').onclick=()=>{if(last)kTourClose();else{T.i++;show()}};
+    setTimeout(T.place,350);T.place()};
+  addEventListener('resize',T.place);addEventListener('scroll',T.place,true);T.iv=setInterval(T.place,500);show()}
 function kTourAuto(D){if(!window.KITEO||!D||!D.allowed)return;const R=D.report,B=R&&R.brand;
   if(AIV.tab==='setup'&&!B)setTimeout(()=>kTour('setup'),600);
   else if(B&&R.batch&&!R.progress&&AIV.tab==='recs')setTimeout(()=>kTour('results'),800)}
@@ -5060,14 +5071,14 @@ function syncAcctBtn(){try{$('dzMeta').hidden=!canConn()}catch(e){}
   {const us=ST.me&&ST.me.usage;$('footPortal').hidden=!(STRIPE.portal&&u&&us&&us.plan&&us.plan!=='free')}
   $('acctBtn').setAttribute('aria-label',u?TR('Account and settings','الحساب والإعدادات'):TR('Language and currency','اللغة والعملة'));
   $('signInBtn').textContent=u?TR('Sign out','تسجيل الخروج'):TR('Sign in','تسجيل الدخول');
-  $('pmHead').innerHTML=u?`<b>${esc(u.name||'My account')}</b><span class="muted small">${esc(u.email)}</span>`:`<b>${TR('Welcome to OptiROAS','مرحبًا بك في OptiROAS')}</b><span class="muted small">${TR('Sign in to save audits and unlock full reports','سجّل الدخول لحفظ التدقيقات وفتح التقارير الكاملة')}</span>`;
-  $('pmAcct').innerHTML=u?`<button role="menuitem" type="button" class="mitem" data-pm="acct">${TR('My account','حسابي')}</button><button role="menuitem" type="button" class="mitem" data-pm="audit">My audit</button>`
+  $('pmHead').innerHTML=u?`<b>${esc(u.name||'My account')}</b><span class="muted small">${esc(u.email)}</span>`:(window.KITEO?`<b>${TR('Welcome to Kiteo','مرحبًا بك في Kiteo')}</b><span class="muted small">${TR('Sign in to open your AI visibility dashboard','سجّل الدخول لفتح لوحة ظهورك في الذكاء الاصطناعي')}</span>`:`<b>${TR('Welcome to OptiROAS','مرحبًا بك في OptiROAS')}</b><span class="muted small">${TR('Sign in to save audits and unlock full reports','سجّل الدخول لحفظ التدقيقات وفتح التقارير الكاملة')}</span>`);
+  $('pmAcct').innerHTML=u?`<button role="menuitem" type="button" class="mitem" data-pm="acct">${TR('My account','حسابي')}</button><button role="menuitem" type="button" class="mitem" data-pm="audit">${window.KITEO?TR('My dashboard','لوحتي'):'My audit'}</button>`
     :`<div class="msign"><button class="btn sm" type="button" data-pm="signin">Sign in</button><button class="btn quiet sm" type="button" data-pm="signup">Create account</button></div>`;
   $('pmOut').innerHTML=`<button role="menuitem" type="button" class="mitem" data-pm="fb" style="border-top:1px solid var(--line)">${TR('Send feedback','أرسل ملاحظاتك')}</button>`+(u?`<button role="menuitem" type="button" class="mitem" data-pm="out" style="border-top:1px solid var(--line);border-radius:0 0 7px 7px">${TR('Sign out','تسجيل الخروج')}</button>`:'');
   document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===ST.lang));
   $('profMenu').querySelectorAll('[data-pm]').forEach(b=>b.onclick=async()=>{const k=b.dataset.pm;closeMenu();
     if(k==='acct')openAcct();
-    if(k==='audit'){ST.files.length?go('audit'):go('home','audit')}
+    if(k==='audit'){if(window.KITEO)go('ai');else ST.files.length?go('audit'):go('home','audit')}
     if(k==='signin'||k==='signup'){ST.acctMode=k;openAcct()}
     if(k==='fb'&&window.openFeedback)openFeedback();
     if(k==='out')await signOut()});
@@ -6303,16 +6314,16 @@ async function run(e){e.preventDefault();const f=e.target,b=f.querySelector('.go
  b.disabled=true;b.textContent=T('Checking your website… about 30 seconds','نفحص موقعك… نحو 30 ثانية');tr('sitecheck_submit');
  try{const r=await fetch('/api/ai/sitecheck',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...last,website2:f.website2.value,lang:ar()?'ar':'en'})});const j=await r.json().catch(()=>({}));
   if(!r.ok||j.error)return form(j.error||T('Something went wrong. Please try again.','حدث خطأ. حاول مرة أخرى.'));show(j);tr('sitecheck_result')}catch(x){form(T('Something went wrong. Please try again.','حدث خطأ. حاول مرة أخرى.'))}}
-function show(j){const a=ar(),bad=j.checks.filter(c=>c.status!=='pass'),ok=j.checks.length-bad.length,col=j.score>=75?'#1a7f4b':j.score>=50?'#b07800':'#d43a2f',FREE=3;
+function show(j){const a=ar(),bad=j.checks.filter(c=>c.status!=='pass'),ok=j.checks.length-bad.length,col=j.score>=75?'#1a7f4b':j.score>=50?'#b07800':'#d43a2f',SUB=(()=>{try{const u=ST.me&&ST.me.user;return !!(u&&(u.plan==='kiteo'||u.ai))}catch(e){return false}})(),FREE=SUB?1e9:3;
  p.innerHTML=`<button class="x" type="button" aria-label="${T('Close','إغلاق')}">×</button><h2 id="kscT">${T('Your AI-readiness score','نتيجة جاهزية موقعك للذكاء الاصطناعي')}</h2>
  <div class="kscs"><div class="ring" style="border:7px solid ${col};color:${col}">${j.score}</div><div><b dir="ltr">${esc(j.host)}</b><div style="font-size:14px;color:#4a5b8c;margin-top:4px">${T(`${ok} of ${j.checks.length} checks passed · ${bad.length} to fix`,`${ok} من ${j.checks.length} فحصًا ناجح · ${bad.length} بحاجة إلى إصلاح`)}</div></div></div>
  ${j.blocked&&j.blocked.length?`<p class="err" style="margin:0 0 12px"><b>${T('AI crawlers blocked:','زواحف ذكاء اصطناعي محجوبة:')}</b> <span dir="ltr">${esc(j.blocked.join(', '))}</span></p>`:''}
  <ul class="kscl">${bad.map((c,i)=>`<li class="ksc${c.status}"><b><span class="ksctg">${c.status==='fail'?T('Fix first','أصلح أولًا'):T('Improve','حسّن')}</span>${esc(a?c.ar:c.en)}</b>${i<FREE?`<div class="kscfx">${esc(a?c.fixAr:c.fixEn)}</div>`:`<div class="kscfx ksclk" aria-hidden="true">${T('The step-by-step fix is in your Kiteo dashboard.','خطوات الإصلاح متاحة في لوحة Kiteo.')}</div>`}</li>`).join('')||`<li><b>${T('Great: your site passes every check.','ممتاز: موقعك اجتاز كل الفحوص.')}</b></li>`}</ul>
- <div class="ksco">${bad.length>FREE?T(`<b>Unlock all ${bad.length} fixes</b>, plus a weekly check of whether ChatGPT, Gemini, Perplexity and Claude actually recommend you.`,`<b>افتح خطوات الإصلاح الـ${bad.length} كلها</b>، مع فحص أسبوعي لمعرفة هل يرشّحك ChatGPT وGemini وPerplexity وClaude فعلًا.`):T('<b>A readable site is step one.</b> Kiteo checks every week whether ChatGPT, Gemini, Perplexity and Claude actually recommend you.','<b>الموقع المقروء هو الخطوة الأولى.</b> تتحقق Kiteo أسبوعيًا هل يرشّحك ChatGPT وGemini وPerplexity وClaude فعلًا.')}
+ ${SUB?`<div class="ksco">${T('<b>You’re subscribed.</b> These fixes are also in your dashboard, where Kiteo tracks them with your weekly AI check.','<b>أنت مشترك.</b> هذه الإصلاحات موجودة أيضًا في لوحتك، حيث تتابعها Kiteo مع فحصك الأسبوعي.')}<br><a class="a1" href="/#ai" data-kscdash>${T('Open my dashboard','افتح لوحتي')}</a></div>`:`<div class="ksco">${bad.length>FREE?T(`<b>Unlock all ${bad.length} fixes</b>, plus a weekly check of whether ChatGPT, Gemini, Perplexity and Claude actually recommend you.`,`<b>افتح خطوات الإصلاح الـ${bad.length} كلها</b>، مع فحص أسبوعي لمعرفة هل يرشّحك ChatGPT وGemini وPerplexity وClaude فعلًا.`):T('<b>A readable site is step one.</b> Kiteo checks every week whether ChatGPT, Gemini, Perplexity and Claude actually recommend you.','<b>الموقع المقروء هو الخطوة الأولى.</b> تتحقق Kiteo أسبوعيًا هل يرشّحك ChatGPT وGemini وPerplexity وClaude فعلًا.')}
  <br>${T('Use code <b>KITEO20</b> for an extra 20% off your first payment.','استخدم الكود <b>KITEO20</b> لخصم إضافي 20% على أول دفعة.')}
- <br><a class="a1" href="/#kpricing" data-kscgo>${T('Sign up with KITEO20','اشترك بالكود KITEO20')}</a><a class="a2" href="https://calendly.com/admin-kiteoai/kiteo-15-minute-ai-visibility-call" target="_blank" rel="noopener">${T('Book a 15-min call','احجز مكالمة 15 دقيقة')}</a></div>
+ <br><a class="a1" href="/#kpricing" data-kscgo>${T('Sign up with KITEO20','اشترك بالكود KITEO20')}</a><a class="a2" href="https://calendly.com/admin-kiteoai/kiteo-15-minute-ai-visibility-call" target="_blank" rel="noopener">${T('Book a 15-min call','احجز مكالمة 15 دقيقة')}</a></div>`}
  <p class="fine"><a href="#" id="kscAgain">${T('Check another website','افحص موقعًا آخر')}</a></p>`;
- p.querySelector('.x').onclick=close;p.querySelector('#kscAgain').onclick=e=>{e.preventDefault();last.website='';form()};p.querySelector('[data-kscgo]').onclick=()=>{tr('sitecheck_signup');close()}}
+ p.querySelector('.x').onclick=close;p.querySelector('#kscAgain').onclick=e=>{e.preventDefault();last.website='';form()};{const go_=p.querySelector('[data-kscgo]');if(go_)go_.onclick=()=>{tr('sitecheck_signup');close()};const dsh=p.querySelector('[data-kscdash]');if(dsh)dsh.onclick=()=>{close()}}}
 function open(){form();w.hidden=false;document.body.style.overflow='hidden';setTimeout(()=>{const i=p.querySelector('#kscU');i&&i.focus()},50);tr('sitecheck_open')}
 function close(){w.hidden=true;document.body.style.overflow='';if(location.hash==='#site-check')history.replaceState(null,'',location.pathname+location.search)}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-ksc],a[href="#site-check"]');if(t){e.preventDefault();open()}});
