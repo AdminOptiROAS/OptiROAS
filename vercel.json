@@ -2,15 +2,15 @@
   "routes": [
     {
       "src": "^/\\.well-known/oauth-protected-resource(/.*)?$",
-      "dest": "/api/oauth/resource"
+      "dest": "/api/oauth/[step]?step=resource"
     },
     {
       "src": "^/\\.well-known/oauth-authorization-server(/.*)?$",
-      "dest": "/api/oauth/metadata"
+      "dest": "/api/oauth/[step]?step=metadata"
     },
     {
       "src": "^/\\.well-known/openid-configuration$",
-      "dest": "/api/oauth/metadata"
+      "dest": "/api/oauth/[step]?step=metadata"
     },
     {
       "src": "^/media/(.*)$",
