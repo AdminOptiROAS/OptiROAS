@@ -3650,6 +3650,20 @@ function aivVisits(el){
 }
 function aivFileWire(){const f=$('aivFile');if(!f)return;f.onchange=async()=>{const file=f.files[0];if(!file)return;if(file.size>3e6){toast(TR('That file is over 3 MB.','حجم الملف أكبر من 3 ميغابايت.'));return}
   const text=await file.text();if(await aivPost('/api/ai/visits',{text,file:file.name}))renderAi()}}
+// Unsaved Setup edits survive any refresh of the page data (account checks, language switch, reload) until saved or discarded
+const aivDraftKey=()=>'kiteo_setup_draft_'+((ST.me&&ST.me.user&&ST.me.user.id)||'');
+function aivDraftGet(){try{return JSON.parse(sessionStorage.getItem(aivDraftKey())||'null')}catch(e){return null}}
+function aivDraftClear(){try{sessionStorage.removeItem(aivDraftKey())}catch(e){}}
+function aivDraftWire(F){const fields=()=>[...F.elements].filter(x=>x.name&&/^(INPUT|TEXTAREA|SELECT)$/.test(x.tagName)&&x.type!=='submit'&&x.type!=='button');
+  const base={};fields().forEach(x=>base[x.name]=x.value);
+  const d=aivDraftGet();if(d&&d.v)fields().forEach(x=>{if(Object.prototype.hasOwnProperty.call(d.v,x.name))x.value=d.v[x.name]});
+  const bar=document.createElement('p');bar.className='aivpre small';bar.style.cssText='display:flex;gap:10px;align-items:center;flex-wrap:wrap';
+  bar.innerHTML=`<span>${TR('You have unsaved changes. They stay here until you save or discard them.','لديك تغييرات غير محفوظة. تبقى هنا حتى تحفظها أو تتجاهلها.')}</span><button type="button" class="linkbtn" data-discard>${TR('Discard changes','تجاهل التغييرات')}</button>`;
+  F.insertBefore(bar,F.firstChild);
+  const sync=()=>{const v={};let dirty=false;fields().forEach(x=>{v[x.name]=x.value;if(x.value!==base[x.name])dirty=true});
+    try{if(dirty)sessionStorage.setItem(aivDraftKey(),JSON.stringify({v,at:Date.now()}));else aivDraftClear()}catch(e){}bar.style.display=dirty?'flex':'none'};
+  sync();F.addEventListener('input',sync);F.addEventListener('change',sync);F.addEventListener('click',()=>setTimeout(sync,0));
+  bar.querySelector('[data-discard]').onclick=()=>{aivDraftClear();fields().forEach(x=>x.value=base[x.name]);bar.style.display='none'}}
 function aivSetup(el){
   const D=AIV.d,B0=(D.report&&D.report.brand)||{},P=(!B0.brand&&D.prefill)||{},B=B0.brand?B0:{...B0,brand:P.brand||'',website:P.website||'',country:P.country||B0.country},C=B.competitors||[];
   const ps=D.prompts.map(p=>p.text);
@@ -3671,7 +3685,7 @@ function aivSetup(el){
     <p class="muted small">${TR('One per line. Leave empty to use your brand name and its spellings.','كلمة في كل سطر. اتركها فارغة لاستخدام اسم علامتك وتهجئاتها.')}</p>
     <textarea name="keywords" rows="5" dir="auto">${esc((B.keywords||[]).join('\n'))}</textarea>
     <div class="row"><button class="btn" type="submit">${B0.brand?TR('Save','حفظ'):TR('Save and run my first check','احفظ وشغّل فحصي الأول')}</button>${B0.brand?'':`<span class="muted small">${TR('Your first check starts as soon as you save.','يبدأ فحصك الأول فور الحفظ.')}</span>`}${window.KITEO?`<button type="button" class="ktourbtn" onclick="kTour('setup',true)">${TR('Show me the steps','أرني الخطوات')}</button>`:''}</div></form>`;
-  const F=$('aivForm');
+  const F=$('aivForm');aivDraftWire(F);
   $('aivSuggest').onclick=()=>{const en=$('aivCatEn').value.trim(),ar=$('aivCatAr').value.trim(),c=D.countries.find(x=>x.code===F.country.value)||{},br=F.brand.value.trim(),c1=F.c0.value.trim();
     const cur={SA:'ريال',AE:'درهم',KW:'دينار',QA:'ريال',BH:'دينار',OM:'ريال',EG:'جنيه',US:'دولار'}[F.country.value]||'',curEn={SA:'riyals',AE:'dirhams',KW:'dinars',QA:'riyals',BH:'dinars',OM:'riyals',EG:'pounds',US:'dollars'}[F.country.value]||'';
     const q=[];if(ar)q.push(`أفضل ${ar} في ${c.ar}`,`وين أشتري ${ar} أونلاين في ${c.ar}`,`أفضل ${ar} هدية بأقل من 500 ${cur}`,`أشهر ماركات ${ar} في ${c.ar}`);
@@ -3683,7 +3697,7 @@ function aivSetup(el){
     const body={brand:F.brand.value,aliases:sp(F.aliases.value),website:F.website.value,country:F.country.value,
       competitors:[0,1,2,3,4].map(i=>({name:F['c'+i].value.trim(),aliases:sp(F['ca'+i].value)})).filter(c=>c.name),prompts:ln(F.prompts.value),keywords:ln(F.keywords.value),category_en:F.category_en.value,category_ar:F.category_ar.value};
     const first=!B0.brand;
-    if(await aivPost('/api/ai/setup',body,F.querySelector('[type=submit]'))){AIV.tab='recs';
+    if(await aivPost('/api/ai/setup',body,F.querySelector('[type=submit]'))){aivDraftClear();AIV.tab='recs';
       if(first&&body.prompts.length){toast(TR('Saved. Your first check is starting.','تم الحفظ. بدأ فحصك الأول.'));renderAi();if(await aivPost('/api/ai/run',{})){renderAi();aivTick()}}
       else{toast(TR('Saved.','تم الحفظ.'));renderAi()}}};
   F.querySelectorAll('[data-season]').forEach(b=>b.onclick=()=>{const en=F.category_en.value.trim(),ar=F.category_ar.value.trim();if(!en&&!ar){toast(TR('Enter your product category first.','أدخل فئة المنتج أولًا.'));F.category_en.focus();return}
@@ -5026,8 +5040,8 @@ async function api(path,opts){
   if(!r.ok){let m='Something went wrong. Try again.',j=null;if(ct.includes('json')){try{j=await r.json();m=j.error||m}catch(e){}}const er=new Error(m);er.status=r.status;er.data=j;throw er}
   return ct.includes('json')?r.json():r;
 }
-async function loadMe(){const was=ST.me&&ST.me.user&&ST.me.usage&&ST.me.usage.verified;try{ST.me=await api('/api/auth/me')}catch(e){ST.me={user:null}}syncAcctBtn();if(ST.me&&ST.me.user)pxUser(ST.me.user.email,ST.me.user.name);try{benchFill()}catch(e){}
-  const now=ST.me&&ST.me.user&&ST.me.usage&&ST.me.usage.verified;if(ST.me&&ST.me.user&&was===false&&now)onVerified();ST.wasVerified=now;if(ST.page==='ai'){AIV.d=null;renderAi()}if(ST.page==='kpricing')kPriceInit();try{kHeroSync()}catch(e){}try{kPayResume()}catch(e){}if(!ST.kpaidShown){ST.kpaidShown=1;try{kPaidThanks()}catch(e){}}return ST.me}
+async function loadMe(){const was=ST.me&&ST.me.user&&ST.me.usage&&ST.me.usage.verified,akey=m=>{const u=m&&m.user;return u?[u.id,!!u.ai,u.plan||''].join('|'):''},k0=akey(ST.me);try{ST.me=await api('/api/auth/me')}catch(e){ST.me={user:null}}syncAcctBtn();if(ST.me&&ST.me.user)pxUser(ST.me.user.email,ST.me.user.name);try{benchFill()}catch(e){}
+  const now=ST.me&&ST.me.user&&ST.me.usage&&ST.me.usage.verified;if(ST.me&&ST.me.user&&was===false&&now)onVerified();ST.wasVerified=now;if(ST.page==='ai'&&akey(ST.me)!==k0){AIV.d=null;renderAi()}if(ST.page==='kpricing')kPriceInit();try{kHeroSync()}catch(e){}try{kPayResume()}catch(e){}if(!ST.kpaidShown){ST.kpaidShown=1;try{kPaidThanks()}catch(e){}}return ST.me}
 // Email confirmed in another tab: pick it up without a refresh (focus, a signal from the confirming tab, or a light poll).
 function onVerified(){toast(TR('Email confirmed. You can generate your audit now.','تم تأكيد بريدك. يمكنك إنشاء التدقيق الآن.'),5000);if(ST.page==='start')renderWizard();if(!$('acctView').hidden)renderAcct()}
 const unverified=()=>ST.me&&ST.me.user&&ST.me.usage&&!ST.me.usage.unlimited&&ST.me.usage.verified===false;
