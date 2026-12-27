@@ -84,6 +84,7 @@ async function website(u, a) {
   const n = (await sql`select count(*)::int as n from mcp_site_checks where user_id=${u.id} and created_at > now() - interval '1 hour'`)[0].n;
   if (n >= 10 && !aiTeam(u)) return text('You’ve run 10 website checks in the last hour. Try again later.', true);
   await sql`insert into mcp_site_checks(user_id, website) values(${u.id}, ${w})`;
+  await sql`delete from mcp_site_checks where created_at < now() - interval '90 days'`; // kept up to 90 days (privacy policy)
   const country = COUNTRIES[String(a.country || '').toUpperCase()] ? String(a.country).toUpperCase() : 'SA';
   const r = await siteCheck(w, { country });
   if (!r || r.error) return text(`Couldn’t check ${w}: the site didn’t respond or blocked the check.`, true);
