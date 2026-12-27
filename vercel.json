@@ -1,6 +1,18 @@
 {
   "routes": [
     {
+      "src": "^/\\.well-known/oauth-protected-resource(/.*)?$",
+      "dest": "/api/oauth/resource"
+    },
+    {
+      "src": "^/\\.well-known/oauth-authorization-server(/.*)?$",
+      "dest": "/api/oauth/metadata"
+    },
+    {
+      "src": "^/\\.well-known/openid-configuration$",
+      "dest": "/api/oauth/metadata"
+    },
+    {
       "src": "^/media/(.*)$",
       "headers": {
         "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800"
@@ -169,6 +181,9 @@
     },
     "api/admin/campaign.js": {
       "maxDuration": 120
+    },
+    "api/mcp.js": {
+      "maxDuration": 60
     }
   },
   "crons": [
