@@ -30,26 +30,42 @@ ${String(answer).slice(0, 6000)}`, 700);
 }
 
 // What the answer says about the brand: one-line summary, sentiment, and factual claims checked against the brand's own facts.
-export async function checkClaims({ brand, facts, country, question, answer, lang }) {
+export async function checkClaims({ brand, website, aliases = [], competitors = [], category, facts, country, question, answer, lang }) {
   if (!answer) return null;
-  const j = await claudeJson(`Brand: ${brand}
-Country: ${country}
+  const L = lang === 'ar' ? 'Arabic' : 'English';
+  const j = await claudeJson(`The brand being checked:
+- Name: ${brand}${aliases.length ? ` (also written: ${aliases.slice(0, 8).join(', ')})` : ''}
+- Website: ${website || '(not given)'}
+- What it sells / industry: ${category || '(not given; infer from the facts and website if you can)'}
+- Market: ${country}
+- Its competitors: ${competitors.length ? competitors.join(', ') : '(not given)'}
 Official facts provided by the brand (may be empty): ${facts ? String(facts).slice(0, 2000) : '(none provided)'}
 
 An AI assistant was asked: "${question}"
-Its answer is below. Analyse what it says about ${brand}:
-- "summary": one sentence in ${lang === 'ar' ? 'Arabic' : 'English'} describing how the answer presents ${brand}.
-- "sentiment": "positive", "neutral", "negative" or "mixed".
-- "known": false if the answer says it doesn't know ${brand}, has no information, or confuses it with a different company; otherwise true.
-- "claims": up to 6 factual claims the answer makes about ${brand} (prices, products, where to buy, branches, delivery, warranty, quality, reputation). Write each claim in ${lang === 'ar' ? 'Arabic' : 'English'}. For each, "status": "matches" if it agrees with the official facts, "wrong" if it contradicts them, "unverified" if the facts don't cover it. For "wrong", add "fix": what is actually correct according to the facts.
-JSON: {"summary":"","sentiment":"","known":true,"claims":[{"claim":"","status":"","fix":""}]}
+Other companies can share or nearly share this name (in other countries or industries). Only information about THIS brand counts.
+Decide which company the answer is describing, using the website, industry, market, competitors and facts above:
+- "entity": "match" if the answer is about this brand; "other" if it is mainly about a different company with a similar name (for example another country or another industry); "unsure" if you can't tell.
+- "other": when "entity" is "other" (or the answer mixes in another company), that company in a few words, e.g. "Kiteo, an Austrian lighting maker". Otherwise "".
+- "confidence": 0 to 1, how sure you are about "entity".
+- "summary": one sentence in ${L} describing how the answer presents ${brand}. If it describes a different company, say so.
+- "sentiment": "positive", "neutral", "negative" or "mixed", about THIS brand only.
+- "known": false if the answer says it doesn't know ${brand}, has no information, or only describes a different company; otherwise true.
+- "claims": up to 6 factual claims the answer makes (prices, products, where to buy, branches, delivery, warranty, quality, reputation), in ${L}. For each:
+  "about": "brand" if it is about this brand, "other" if it is about a different company, "unsure" if you can't tell;
+  "other": for "other", which company, in a few words;
+  "status": "matches" if it agrees with the official facts, "wrong" if it contradicts them, "unverified" if the facts don't cover it (a claim about a different company is never "wrong", use "unverified");
+  "fix": for "wrong", what is actually correct according to the facts.
+JSON: {"entity":"match","other":"","confidence":0.9,"summary":"","sentiment":"","known":true,"claims":[{"claim":"","about":"brand","other":"","status":"","fix":""}]}
 
 Answer:
-${String(answer).slice(0, 6000)}`, 1200);
+${String(answer).slice(0, 6000)}`, 1400);
   if (!j) return null;
-  const S = ['positive', 'neutral', 'negative', 'mixed'];
+  const S = ['positive', 'neutral', 'negative', 'mixed'], E = ['match', 'other', 'unsure'];
+  const entity = E.includes(j.entity) ? j.entity : 'match', conf = Math.max(0, Math.min(1, Number(j.confidence) || 0));
   return {
-    summary: String(j.summary || '').slice(0, 400), sentiment: S.includes(j.sentiment) ? j.sentiment : 'neutral', known: j.known !== false,
-    claims: (j.claims || []).filter(c => c && c.claim).slice(0, 6).map(c => ({ claim: String(c.claim).slice(0, 300), status: ['matches', 'wrong', 'unverified'].includes(c.status) ? c.status : 'unverified', fix: c.fix ? String(c.fix).slice(0, 300) : '' }))
+    entity: entity === 'match' && conf && conf < 0.5 ? 'unsure' : entity, confidence: conf, other: String(j.other || '').slice(0, 120),
+    summary: String(j.summary || '').slice(0, 400), sentiment: S.includes(j.sentiment) ? j.sentiment : 'neutral', known: entity === 'other' ? false : j.known !== false,
+    claims: (j.claims || []).filter(c => c && c.claim).slice(0, 6).map(c => ({ claim: String(c.claim).slice(0, 300), about: ['brand', 'other', 'unsure'].includes(c.about) ? c.about : 'brand', other: c.other ? String(c.other).slice(0, 120) : '',
+      status: c.about === 'other' ? 'unverified' : ['matches', 'wrong', 'unverified'].includes(c.status) ? c.status : 'unverified', fix: c.about !== 'other' && c.fix ? String(c.fix).slice(0, 300) : '' }))
   };
 }

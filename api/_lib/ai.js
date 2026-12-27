@@ -177,13 +177,13 @@ export const enginesOn = () => Object.keys(ENGINES).filter(k => process.env[ENGI
 // ---------- background jobs ----------
 // A batch = every prompt × every assistant with a key × RUNS repeats. The hourly cron starts a weekly batch per brand
 // and works through the queue; "Run now" and the open page also work through it, a few answers at a time.
-export function brandQuestions(brand, country) {
-  const c = COUNTRIES[country] || COUNTRIES.SA;
+export function brandQuestions(brand, country, website) {
+  const c = COUNTRIES[country] || COUNTRIES.SA, w = website ? ` (${website})` : '';
   return [
-    { lang: 'en', text: `What is ${brand}? What do they sell, and are they any good?` },
+    { lang: 'en', text: `What is ${brand}${w}? What do they sell, and are they any good?` },
     { lang: 'en', text: `Where can I buy ${brand} in ${c.en}, and what are the prices like?` },
     { lang: 'en', text: `What do customers say about ${brand}? Give the pros and cons.` },
-    { lang: 'ar', text: `ما هي ${brand}؟ ماذا تبيع، وهل هي جيدة؟` },
+    { lang: 'ar', text: `ما هي ${brand}${w}؟ ماذا تبيع، وهل هي جيدة؟` },
     { lang: 'ar', text: `من وين أشتري ${brand} في ${c.ar}، وكم أسعارها؟` },
     { lang: 'ar', text: `ماذا يقول العملاء عن ${brand}؟ اذكر المميزات والعيوب.` }
   ];
@@ -198,8 +198,8 @@ export async function enqueue(userId) {
   for (const [pid, text, lang, e, n] of rows)
     await sql`insert into ai_jobs(user_id, batch, prompt_id, prompt, lang, engine, run_no) values(${userId}, ${batch}, ${pid}, ${text}, ${lang}, ${e}, ${n}) on conflict do nothing`;
   // "What AI says about you": the same few direct questions about the brand, in Arabic and English, once per assistant
-  const br = (await sql`select brand, country from ai_brands where user_id=${userId}`)[0];
-  if (br) for (const q of brandQuestions(br.brand, br.country)) for (const e of eng)
+  const br = (await sql`select brand, country, website from ai_brands where user_id=${userId}`)[0];
+  if (br) for (const q of brandQuestions(br.brand, br.country, br.website)) for (const e of eng)
     await sql`insert into ai_jobs(user_id, batch, prompt_id, prompt, lang, engine, run_no, kind) values(${userId}, ${batch}, null, ${q.text}, ${q.lang}, ${e}, 1, 'brand')`;
   await sql`update ai_brands set last_batch_at=${batch} where user_id=${userId}`;
   return { queued: rows.length, batch };
@@ -217,7 +217,7 @@ async function runJob(j) {
     // second pass (best effort): every brand the answer recommends, or what it says about the client's brand
     let brands = null, analysis = null;
     try {
-      if (j.kind === 'brand') analysis = await checkClaims({ brand: brand.brand, facts: factsText(brand, await verifiedFacts(brand.user_id)), country: (COUNTRIES[brand.country] || COUNTRIES.SA).en, question: j.prompt, answer: r.text, lang: j.lang });
+      if (j.kind === 'brand') analysis = await checkClaims({ brand: brand.brand, website: brand.website, aliases: brand.aliases || [], competitors: (brand.competitors || []).map(c => c.name), category: [brand.category_en, brand.category_ar].filter(Boolean).join(' / '), facts: factsText(brand, await verifiedFacts(brand.user_id)), country: (COUNTRIES[brand.country] || COUNTRIES.SA).en, question: j.prompt, answer: r.text, lang: j.lang });
       else brands = await extractBrands(j.prompt, r.text);
     } catch (e) { /* the answer still counts without the extra analysis */ }
     await sql`update ai_jobs set status='done', done_at=now(), error=null, answer=${String(r.text || '').slice(0, 6000)}, found=${JSON.stringify(found)}, citations=${JSON.stringify(cites)},
@@ -350,28 +350,41 @@ export function factsText(brand, verified) {
   const lines = (verified || []).map(v => v.verdict === 'right' ? `True: ${v.claim}` : `Not true: ${v.claim}${v.correct ? `. Correct: ${v.correct}` : ''}`);
   return [brand.facts, ...lines].filter(Boolean).join('\n').slice(0, 4000);
 }
+// An answer, or one claim, is about the brand unless the check said it is about a different company (or, for claims, not sure).
+const aboutOther = a => a && a.entity === 'other';
 export function brandSays(rows, verified = []) {
   if (!rows.length) return null;
   const qs = [...new Set(rows.map(r => r.prompt))];
-  const an = rows.map(r => r.analysis).filter(Boolean);
+  const all = rows.map(r => r.analysis).filter(Boolean), an = all.filter(a => !aboutOther(a));
   const sent = { positive: 0, neutral: 0, negative: 0, mixed: 0 }; an.forEach(a => sent[a.sentiment] = (sent[a.sentiment] || 0) + 1);
-  // every claim across the answers, merged, with the client's verdict
+  // other companies the assistants confused with the brand: shown separately, never scored
+  const MX = new Map();
+  for (const r of rows) { const a = r.analysis; if (!a) continue;
+    const names = [...(aboutOther(a) && a.other ? [a.other] : []), ...((a.claims || []).filter(c => c.about === 'other' && c.other).map(c => c.other))];
+    const seen = new Set();
+    for (const nm of names) { const k = normClaim(nm).slice(0, 60); if (!k || seen.has(k)) continue; seen.add(k); const m = MX.get(k) || { name: nm, n: 0, engines: new Set() }; m.n++; m.engines.add(r.engine); MX.set(k, m); } }
+  // every claim about the brand across the answers, merged, with the client's verdict
   const V = new Map(verified.map(v => [v.key, v])), F = new Map();
-  for (const r of rows) for (const c of ((r.analysis || {}).claims || [])) {
-    const k = factKey(c.claim); if (!k) continue;
-    const f = F.get(k) || { key: k, claim: c.claim, n: 0, engines: new Set(), sources: new Set(), auto: 'unverified', fix: '' };
-    f.n++; f.engines.add(r.engine); (r.citations || []).forEach(x => x.domain && f.sources.add(x.domain));
-    if (c.status === 'wrong') { f.auto = 'wrong'; f.fix = f.fix || c.fix || ''; } else if (c.status === 'matches' && f.auto !== 'wrong') f.auto = 'matches';
-    F.set(k, f);
-  }
+  for (const r of rows) { const a = r.analysis || {}; if (aboutOther(a)) continue;
+    for (const c of (a.claims || [])) {
+      if (c.about === 'other') continue;
+      const k = factKey(c.claim); if (!k) continue;
+      const f = F.get(k) || { key: k, claim: c.claim, n: 0, engines: new Set(), sources: new Set(), auto: 'unverified', fix: '', sure: 0 };
+      f.n++; f.engines.add(r.engine); if (c.about !== 'unsure' && a.entity !== 'unsure') f.sure++;
+      if (c.about !== 'unsure' && a.entity !== 'unsure') (r.citations || []).forEach(x => x.domain && f.sources.add(x.domain));
+      if (c.status === 'wrong') { f.auto = 'wrong'; f.fix = f.fix || c.fix || ''; } else if (c.status === 'matches' && f.auto !== 'wrong') f.auto = 'matches';
+      F.set(k, f);
+    } }
   const facts = [...F.values()].sort((a, b) => b.n - a.n).slice(0, 40).map(f => {
     const v = V.get(f.key);
     return { key: f.key, claim: f.claim, n: f.n, engines: [...f.engines], sources: [...f.sources].slice(0, 6), auto: f.auto, autoFix: f.fix,
-      verdict: v ? v.verdict : null, correct: v ? v.correct : null };
+      unsure: f.sure === 0, verdict: v ? v.verdict : null, correct: v ? v.correct : null };
   });
-  const isWrong = f => f.verdict === 'wrong' || (!f.verdict && f.auto === 'wrong');
+  // uncertain matches are shown, but count as wrong only once the client marks them so
+  const isWrong = f => f.verdict === 'wrong' || (!f.verdict && f.auto === 'wrong' && !f.unsure);
   const fixed = verified.filter(v => v.verdict === 'wrong' && !F.has(v.key)).map(v => ({ key: v.key, claim: v.claim, correct: v.correct }));
   return { answers: rows.length, analysed: an.length, sentiment: sent, unknown: an.filter(a => a.known === false).length,
+    mixedUp: all.length - an.length, mixups: [...MX.values()].sort((a, b) => b.n - a.n).slice(0, 5).map(m => ({ name: m.name, n: m.n, engines: [...m.engines] })),
     wrong: facts.filter(isWrong).length, unchecked: facts.filter(f => !f.verdict).length, facts, fixed,
     questions: qs.map(q => ({ text: q, lang: rows.find(r => r.prompt === q).lang,
       engines: rows.filter(r => r.prompt === q).map(r => ({ engine: r.engine, answer: (r.answer || '').slice(0, 1500), analysis: r.analysis,
