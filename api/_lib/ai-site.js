@@ -138,11 +138,14 @@ export async function siteCheck(website, { country = 'SA' } = {}) {
   if (['SA', 'AE', 'KW', 'QA', 'BH', 'OM', 'EG'].includes(country)) add({ id: 'arabic', group: 'content', status: ar > 200 || hasArPage ? 'pass' : 'fail', impact: 'high', en: 'Arabic version of your site', ar: 'نسخة عربية من موقعك',
     fixEn: 'Shoppers in the Gulf ask AI in Arabic. Publish Arabic pages (with hreflang="ar") for your products, not just English.', fixAr: 'المتسوقون في الخليج يسألون الذكاء الاصطناعي بالعربية. انشر صفحات عربية لمنتجاتك (مع hreflang="ar")، لا الإنجليزية فقط.' });
   const T = schemaTypes(H);
+  // Online shop or a service / software business? Shops get product, price and marketplace advice; others get services, pricing page and professional profiles.
+  const shop = has(T, 'Product', 'ProductGroup', 'OfferCatalog', 'Store', 'OnlineStore') || /add[\s_-]?to[\s_-]?(cart|bag|basket)|\/(cart|basket|checkout)\b|cdn\.shopify|salla\.(sa|network)|cdn\.zid|woocommerce|magento|أضف (إلى|الى|لل)\s?(السلة|سلة)|سلة المشتريات|اشتر(ِ)? الآن/i.test(H);
   const org = has(T, 'Organization', 'Corporation', 'LocalBusiness', 'Store', 'OnlineStore', 'Brand', 'ClothingStore', 'HealthAndBeautyBusiness', 'Restaurant', 'MedicalBusiness');
   add({ id: 'org', group: 'trust', status: org ? (T.sameAs >= 2 ? 'pass' : 'warn') : 'fail', impact: 'high', en: 'Brand details in structured data (Organization)', ar: 'بيانات العلامة المنظّمة (Organization)',
     detail: org ? (T.sameAs >= 2 ? `${T.sameAs} social profiles linked` : 'No social profiles linked (sameAs)') : '', detailAr: org && T.sameAs < 2 ? 'لا توجد روابط لحساباتك الاجتماعية (sameAs)' : '',
-    fixEn: 'Add Organization schema (JSON-LD) on the homepage: official name in Arabic and English, logo, phone, address, and "sameAs" links to Instagram, TikTok, Snapchat, Noon and Amazon stores. This is how AI connects facts to your brand.',
-    fixAr: 'أضف بيانات Organization (JSON-LD) في الرئيسية: الاسم الرسمي بالعربية والإنجليزية، الشعار، الهاتف، العنوان، وروابط sameAs لحساباتك في Instagram وTikTok وSnapchat ومتاجرك في نون وأمازون. هكذا يربط الذكاء الاصطناعي المعلومات بعلامتك.' });
+    fixEn: shop ? 'Add Organization schema (JSON-LD) on the homepage: official name in Arabic and English, logo, phone, address, and "sameAs" links to your Instagram, TikTok and Snapchat, and to your stores on Noon or Amazon if you sell there. This is how AI connects facts to your brand.'
+      : 'Add Organization schema (JSON-LD) on the homepage: official name in Arabic and English, logo, contact details, and "sameAs" links to your LinkedIn, X, Instagram and YouTube pages, plus any app store or review-site listings (such as G2 or Capterra). This is how AI connects facts to your brand.',
+    fixAr: shop ? 'أضف بيانات Organization (JSON-LD) في الرئيسية: الاسم الرسمي بالعربية والإنجليزية، الشعار، الهاتف، العنوان، وروابط sameAs لحساباتك في Instagram وTikTok وSnapchat، ولمتاجرك في نون أو أمازون إن كنت تبيع فيها. هكذا يربط الذكاء الاصطناعي المعلومات بعلامتك.' : 'أضف بيانات Organization (JSON-LD) في الرئيسية: الاسم الرسمي بالعربية والإنجليزية، الشعار، بيانات التواصل، وروابط sameAs لصفحاتك في LinkedIn وX وInstagram وYouTube، وأي صفحات في متاجر التطبيقات أو مواقع التقييم (مثل G2 أو Capterra). هكذا يربط الذكاء الاصطناعي المعلومات بعلامتك.' });
   add({ id: 'website', group: 'trust', status: has(T, 'WebSite') ? 'pass' : 'warn', impact: 'low', en: 'Site name in structured data (WebSite)', ar: 'اسم الموقع في البيانات المنظّمة (WebSite)',
     fixEn: 'Add WebSite schema with your brand name so search engines show the right name.', fixAr: 'أضف بيانات WebSite باسم علامتك ليظهر الاسم الصحيح في البحث.' });
 
@@ -159,8 +162,12 @@ export async function siteCheck(website, { country = 'SA' } = {}) {
     add({ id: 'product', group: 'content', status: withOffer.length === pages.length ? 'pass' : prod.length ? 'warn' : 'fail', impact: 'high', en: 'Product pages have price and stock in structured data', ar: 'صفحات المنتجات فيها السعر والتوفر كبيانات منظّمة',
       detail: `${withOffer.length} of ${pages.length} product pages checked`, detailAr: `${withOffer.length} من ${pages.length} صفحات منتجات`,
       fixEn: 'Add Product schema to every product page with name, brand, image, price in SAR/AED, availability and SKU. Assistants quote prices and stock from this.', fixAr: 'أضف بيانات Product لكل صفحة منتج: الاسم، العلامة، الصورة، السعر بالريال/الدرهم، التوفر، ورمز المنتج. المساعدات تنقل الأسعار والتوفر منها.' });
-  } else add({ id: 'product', group: 'content', status: has(T, 'Product', 'ItemList', 'OfferCatalog') ? 'pass' : 'warn', impact: 'medium', en: 'Products described in structured data', ar: 'المنتجات موصوفة كبيانات منظّمة',
-    detail: 'No product pages found to check', detailAr: 'لم نجد صفحات منتجات لفحصها', fixEn: 'Add Product schema (name, price, availability) to your product or service pages.', fixAr: 'أضف بيانات Product (الاسم، السعر، التوفر) لصفحات منتجاتك أو خدماتك.' });
+  } else if (shop) add({ id: 'product', group: 'content', status: has(T, 'Product', 'ItemList', 'OfferCatalog') ? 'pass' : 'warn', impact: 'medium', en: 'Products described in structured data', ar: 'المنتجات موصوفة كبيانات منظّمة',
+    detail: 'No product pages found to check', detailAr: 'لم نجد صفحات منتجات لفحصها', fixEn: 'Add Product schema (name, price, availability) to your product pages.', fixAr: 'أضف بيانات Product (الاسم، السعر، التوفر) لصفحات منتجاتك.' });
+  else add({ id: 'product', group: 'content', status: has(T, 'Service', 'SoftwareApplication', 'WebApplication', 'Product', 'Offer', 'ItemList') ? 'pass' : 'warn', impact: 'medium', en: 'Your services or plans are described in structured data', ar: 'خدماتك أو باقاتك موصوفة كبيانات منظّمة',
+    probEn: 'Your services or plans aren’t in structured data', probAr: 'خدماتك أو باقاتك ليست في البيانات المنظّمة',
+    fixEn: 'Add Service or SoftwareApplication schema (JSON-LD) describing what you offer, who it’s for, and your plans and prices. Assistants use it to explain and compare services like yours.',
+    fixAr: 'أضف بيانات Service أو SoftwareApplication (JSON-LD) تصف ما تقدمه ولمن، وباقاتك وأسعارها. تستخدمها المساعدات لشرح الخدمات المشابهة لخدمتك ومقارنتها.' });
   add({ id: 'ratings', group: 'trust', status: rated ? 'pass' : 'warn', impact: 'medium', en: 'Ratings and reviews shown on your site', ar: 'التقييمات والمراجعات ظاهرة في موقعك',
     fixEn: 'Show customer reviews on product pages and mark them up with AggregateRating schema. AI favours products with visible, recent reviews.', fixAr: 'اعرض تقييمات العملاء في صفحات المنتجات وأضف لها بيانات AggregateRating. الذكاء الاصطناعي يفضّل المنتجات ذات التقييمات الظاهرة والحديثة.' });
   const allHtml = [H, ...pages.map(p => p.text)].join(' ');
@@ -174,7 +181,12 @@ export async function siteCheck(website, { country = 'SA' } = {}) {
   add({ id: 'about', group: 'trust', status: about ? 'pass' : 'warn', impact: 'medium', en: 'About page with your story', ar: 'صفحة «من نحن» بقصتك',
     fixEn: 'Publish an About page: founding year, founders, where products are made or sourced, certifications and awards. Assistants use it to describe your brand.', fixAr: 'انشر صفحة «من نحن»: سنة التأسيس، المؤسسون، مكان الصنع أو المصدر، الشهادات والجوائز. المساعدات تعتمد عليها لوصف علامتك.' });
   const price = /(SAR|AED|KWD|QAR|BHD|OMR|EGP|ر\.?\s?س|ريال|درهم|د\.إ|﷼)\s?\d|\d[\d,.]*\s?(SAR|AED|KWD|QAR|ر\.?\s?س|ريال|درهم)/i.test(textOf(allHtml));
-  add({ id: 'prices', group: 'content', status: price ? 'pass' : 'warn', impact: 'medium', en: 'Prices visible in the page text', ar: 'الأسعار ظاهرة في نص الصفحة',
+  const pricingPage = /href\s*=\s*["'][^"']*(pricing|plans|price|الأسعار|الباقات)[^"']*["']/i.test(H) || /(pricing|plans and pricing|الأسعار|الباقات)/i.test(textOf(H));
+  if (!shop) add({ id: 'prices', group: 'content', status: price || pricingPage ? 'pass' : 'warn', impact: 'medium', en: 'Pricing or plans easy to find', ar: 'الأسعار أو الباقات سهلة الوصول',
+    probEn: 'No pricing or plans page found', probAr: 'لا توجد صفحة أسعار أو باقات',
+    fixEn: 'Publish a pricing or plans page in text (not only "contact us"), linked from the homepage. When buyers ask AI what a service like yours costs, it quotes whoever shows prices.',
+    fixAr: 'انشر صفحة أسعار أو باقات كنص (لا «تواصل معنا» فقط)، مع رابط لها من الرئيسية. عندما يسأل المشترون الذكاء الاصطناعي عن تكلفة خدمة مثل خدمتك، يذكر من يعرض أسعاره.' });
+  else add({ id: 'prices', group: 'content', status: price ? 'pass' : 'warn', impact: 'medium', en: 'Prices visible in the page text', ar: 'الأسعار ظاهرة في نص الصفحة',
     fixEn: 'Show prices in local currency as text (not only in images or after clicking). Shoppers ask AI for prices; if it can\'t find yours it quotes a competitor\'s.', fixAr: 'اعرض الأسعار بالعملة المحلية كنص (لا في الصور فقط أو بعد النقر). المتسوقون يسألون الذكاء الاصطناعي عن الأسعار، وإذا لم يجد سعرك ذكر سعر منافس.' });
   const imgs = [...H.matchAll(/<img\b[^>]*>/gi)].map(m => m[0]), noAlt = imgs.filter(t => !(attr(t, 'alt') || '').trim()).length;
   if (imgs.length >= 3) add({ id: 'alt', group: 'content', status: noAlt / imgs.length <= 0.2 ? 'pass' : 'warn', impact: 'low', en: 'Images have descriptions (alt text)', ar: 'الصور لها أوصاف (alt)',
@@ -182,7 +194,7 @@ export async function siteCheck(website, { country = 'SA' } = {}) {
   const og = meta(H, 'og:title') && meta(H, 'og:image');
   add({ id: 'og', group: 'content', status: og ? 'pass' : 'warn', impact: 'low', en: 'Share previews (Open Graph)', ar: 'معاينات المشاركة (Open Graph)',
     fixEn: 'Add og:title, og:description and og:image so links to your site show your brand when shared and cited.', fixAr: 'أضف og:title وog:description وog:image لتظهر علامتك عند مشاركة روابط موقعك أو الاستشهاد بها.' });
-  return finish(C, host, base, home, { blocked: blocked.map(b => b[0]), pages: pages.map(p => p.url), schema: [...T.types.keys()].slice(0, 20) });
+  return finish(C, host, base, home, { type: shop ? 'shop' : 'service', blocked: blocked.map(b => b[0]), pages: pages.map(p => p.url), schema: [...T.types.keys()].slice(0, 20) });
 }
 
 const W = { high: 3, medium: 2, low: 1 }, S = { pass: 1, warn: 0.5, fail: 0 };
@@ -201,10 +213,10 @@ const PROB = {
 };
 function finish(C, host, base, home, extra = {}) {
   const tot = C.reduce((a, c) => a + W[c.impact], 0), got = C.reduce((a, c) => a + W[c.impact] * S[c.status], 0);
-  C.forEach(c => { if (c.status !== 'pass' && PROB[c.id]) { c.probEn = PROB[c.id][0]; c.probAr = PROB[c.id][1]; } });
+  C.forEach(c => { if (c.status !== 'pass' && PROB[c.id] && !c.probEn) { c.probEn = PROB[c.id][0]; c.probAr = PROB[c.id][1]; } });
   const order = { fail: 0, warn: 1, pass: 2 };
   C.sort((a, b) => order[a.status] - order[b.status] || W[b.impact] - W[a.impact]);
-  return { host, url: base, status: home.status, score: tot ? Math.round(100 * got / tot) : 0, checks: C, ...extra, at: new Date().toISOString() };
+  return { host, url: base, status: home.status, score: tot ? Math.round(100 * got / tot) : 0, checks: C, weights: { high: 3, medium: 2, low: 1, partial: 0.5 }, ...extra, at: new Date().toISOString() };
 }
 
 export async function ensureSite() {
