@@ -3313,7 +3313,7 @@ if(Date.now()>=KBF_END&&KSTRIPE_REG.monthly&&KSTRIPE_REG.yearly){KSTRIPE.monthly
 // End-of-year sale: SAR 99 a month / SAR 999 a year until 7 Jan 2027 (Dubai time); buyers keep the price on renewal.
 // The page and checkout switch together, and only once both sale payment links are set here.
 let KCUR='AED';
-const KSALE={end:Date.parse('2027-01-08T00:00:00+04:00'),cur:'SAR',monthly:99,yearly:999,links:{monthly:'',yearly:''}};
+const KSALE={end:Date.parse('2027-01-08T00:00:00+04:00'),cur:'SAR',monthly:99,yearly:999,links:{monthly:'https://buy.stripe.com/bJeaEQ8Av0TjaOEamP7N609',yearly:'https://buy.stripe.com/6oU00c183dG54qg9iL7N60a'}};
 if(Date.now()<KSALE.end&&KSALE.links.monthly&&KSALE.links.yearly){document.documentElement.classList.add('ksale-on');KSTRIPE.monthly=KSALE.links.monthly;KSTRIPE.yearly=KSALE.links.yearly;KPRICE.monthly=KSALE.monthly;KPRICE.yearly=KSALE.yearly;KCUR=KSALE.cur}
 function kPriceText(){const m=KPRICE.monthly,y=KPRICE.yearly,f=n=>n.toLocaleString('en-US'),sv=Math.round((1-y/(m*12))*100),set=(id,h)=>{const e=$(id);if(e&&!e._en&&!e._enHTML)e.innerHTML=h};
   if(m===475&&KCUR==='AED')return;const C=KCUR,CA=C==='SAR'?'ريال':'درهم',sale=document.documentElement.classList.contains('ksale-on');
